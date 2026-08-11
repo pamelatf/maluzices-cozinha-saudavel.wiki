@@ -1,0 +1,234 @@
+INSTRUÇÕES DE PUBLICAÇÃO DA WIKI — maluzices-cozinha-saudavel
+=============================================================
+
+Este arquivo não é uma página. A wiki do GitHub transforma em página todo
+arquivo .md do repositório; arquivos .txt, .js e .csv ficam versionados mas não
+aparecem como páginas. Por isso a extensão aqui é .txt.
+
+
+1. O QUE FOI ENTREGUE
+---------------------
+
+Dez páginas:
+
+    Home.md                          índice e mapa de leitura
+    _Sidebar.md                      navegação lateral
+    01-Visão-da-API.md
+    02-Endpoints-e-Swagger.md
+    03-Regras-de-negócio.md
+    04-Testes-da-API.md
+    05-CI-da-API.md
+    06-Plano-de-testes-da-API.md
+    07-Casos-de-teste-da-API.md      GERADA POR SCRIPT
+    08-Casos-de-teste-em-Gherkin.md  GERADA POR SCRIPT
+
+Arquivos de apoio, que não viram página:
+
+    gerar-casos.js                        gerador das páginas 07 e 08
+    atualizar-veredictos.js               preenche Veredicto e Observações a
+                                          partir de um relatório do mochawesome
+    observacoes-revisadas.json            análise de causa escrita à mão, com
+                                          precedência sobre o texto gerado
+    matriz_vader_cozinha_v3.0.csv         fonte das páginas 07 e 08
+    backlog_pos_entrega.csv               os 30 casos fora do escopo da entrega
+    cards-criados.json                    mapa de caso para número de issue
+    INSTRUCOES-DE-PUBLICACAO.txt          este arquivo
+
+
+2. COMO PUBLICAR
+----------------
+
+A wiki do GitHub é um repositório git separado do código, com o sufixo .wiki no
+nome. O clone local fica em C:\projetos\maluzices-cozinha-saudavel.wiki.
+
+Para publicar:
+
+    cd C:\projetos\maluzices-cozinha-saudavel.wiki
+    git status
+    git add .
+    git commit -m "Documentação de testes: dez páginas e gerador dos casos"
+    git push
+
+Se o push reclamar que a branch remota não existe, confira o nome com
+`git branch` e use `git push origin <nome>`. Tanto a wiki quanto o repositório
+de código usam `master`.
+
+Se o clone ainda não existir em outra máquina:
+
+    git clone https://github.com/pamelatf/maluzices-cozinha-saudavel.wiki.git
+
+A wiki precisa ter sido criada uma vez pela interface do GitHub antes de aceitar
+o clone. Se o comando falhar dizendo que o repositório não existe, abra a aba
+Wiki do repositório e crie a primeira página pelo navegador.
+
+
+3. REGRAS DE NOME QUE O GITHUB IMPÕE
+------------------------------------
+
+- Home.md é a página inicial. O nome é obrigatório.
+- _Sidebar.md vira a barra lateral, exibida em todas as páginas.
+- _Footer.md viraria o rodapé. Não foi criado.
+- O nome do arquivo, sem a extensão, é o endereço da página. Por isso os links
+  internos são escritos como [texto](01-Visão-da-API), sem .md.
+- Renomear um arquivo quebra todos os links que apontam para ele. Se precisar
+  renomear, procure o nome antigo em todas as páginas antes.
+
+
+4. O ESQUEMA DE IDENTIFICADOR
+-----------------------------
+
+O identificador de cada caso é o endpoint mais um número sequencial dentro do
+grupo. O prefixo diz em qual arquivo de teste o cenário mora:
+
+    AUTH       /auth/login             test/auth.login.test.js
+    PEDIDOS    /pedidos                test/pedidos.test.js
+    PEDIDO-ID  /pedidos/{id}           test/pedidos.id.test.js
+    RESUMO     /pedidos/resumo         test/pedidos.resumo.test.js
+    STATUS     /pedidos/{id}/status    test/pedidos.status.test.js
+    HEALTH     /health                 test/health.test.js
+    GERAL      todos os endpoints      test/geral.test.js
+    CARGA      carga com k6            fora da suíte do mocha
+
+Dentro do grupo a numeração segue a operação, começando pela principal da rota.
+Em PEDIDOS, o POST ocupa de 01 a 22 e o GET de 23 a 30.
+
+Dois esquemas vieram antes deste: o original, no formato CRIT-NN.N, e um
+intermediário por operação, no formato CRIA-07. A matriz guarda os dois na
+coluna "ID anterior", e é isso que permite reconhecer um teste ou uma issue que
+ainda não tenha sido renomeada. O mapa de equivalência legível está em
+docs/mapa_endpoint.md.
+
+
+5. COMO REGERAR AS PÁGINAS 07 E 08
+----------------------------------
+
+Nunca edite essas duas páginas à mão: a próxima geração desfaz a edição.
+
+Para mudar um caso, altere matriz_vader_cozinha_v3.0.csv e rode:
+
+    cd C:\projetos\maluzices-cozinha-saudavel.wiki
+    node gerar-casos.js
+
+O script não tem dependência nenhuma. Precisa de Node 18 ou superior.
+
+Ele lê duas coisas:
+
+  a) a matriz, no próprio diretório;
+  b) os arquivos de teste da aplicação, para descobrir quais casos já estão
+     automatizados.
+
+O caminho padrão dos testes é D:\projetos-pessoais\cozinha\test. Se o
+repositório estiver em outro lugar, informe pela variável de ambiente:
+
+    set CAMINHO_TESTES=D:\outro\lugar\cozinha\test
+    node gerar-casos.js
+
+Se a pasta não for encontrada, o script avisa no console e marca todos os casos
+como "não verificado", em vez de supor que nada está automatizado.
+
+A automação é descoberta procurando o identificador do caso no texto do arquivo
+de teste. Duas consequências que valem lembrar:
+
+  - O identificador atual tem precedência sobre o anterior. Sem isso um `it`
+    chamado AUTH-13 marcaria dois casos, porque PEDIDOS-01 se chamava AUTH-13
+    no esquema intermediário.
+  - A busca é no texto do arquivo, e não distingue comentário de código. Um
+    identificador dentro de um bloco comentado conta como automatizado. Ao
+    comentar um teste, tire o identificador junto.
+
+
+6. MANTER A MATRIZ EM DIA
+-------------------------
+
+A matriz existe em dois lugares:
+
+    cozinha\docs\matriz_vader_cozinha_v3.0.csv        (repositório de código)
+    ...saudavel.wiki\matriz_vader_cozinha_v3.0.csv    (esta cópia)
+
+São 96 casos, classificados apenas por VADER. Os 30 fora do recorte estão em
+backlog_pos_entrega.csv, com o texto integral e a classificação POISED original.
+
+A cópia daqui existe porque a wiki é um repositório separado e o script precisa
+ler o arquivo sem depender do outro clone estar presente.
+
+As duas precisam ser mantidas iguais. Ao alterar a matriz, copie o arquivo para
+os dois lugares antes de rodar o gerador. Se o par de cópias começar a divergir
+com frequência, vale trocar por um caminho configurável, do mesmo jeito que
+CAMINHO_TESTES.
+
+O CSV está em UTF-8 com BOM e separador ponto e vírgula. Ao editar no Excel,
+confirme na hora de salvar que os dois continuam assim, senão os acentos quebram
+nas páginas geradas.
+
+
+7. O CICLO COMPLETO, DEPOIS DE CADA EXECUÇÃO DO CI
+--------------------------------------------------
+
+    1. Baixe o artefato relatorio-mochawesome da execução, na aba Actions.
+    2. Copie suite.json e banco-indisponivel.json para esta pasta.
+    3. node atualizar-veredictos.js suite.json banco-indisponivel.json
+    4. node gerar-casos.js
+    5. git add . && git commit -m "Atualiza veredictos" && git push
+
+Os dois relatórios são necessários. O suite exclui o HEALTH-02, e o
+banco-indisponivel roda só ele, com o banco parado. Passar apenas um deixa o
+outro caso sem veredicto.
+
+O script ignora os testes que o --grep não selecionou. Eles aparecem na árvore
+do mochawesome sem estado, e contá-los como falha inverteria o resultado.
+
+Para investigar uma falha e registrar a causa, escreva a explicação em
+observacoes-revisadas.json com a chave sendo o ID do caso. Esse texto tem
+precedência sobre o gerado e sobrevive às próximas execuções. Apague a entrada
+quando ela deixar de valer.
+
+
+8. AS ISSUES DO REPOSITÓRIO
+---------------------------
+
+Os 126 casos viraram issues em agosto de 2026, criadas no antigo repositório
+cozinha-tests e transferidas para cá depois da unificação. A transferência
+renumera, então o cards-criados.json guarda o número novo e o anterior. O mapa de caso para número está em cards-criados.json, aqui nesta pasta,
+com a chave sendo o identificador original no formato CRIT-NN.N.
+
+Elas não moram num Project. A separação entre caso de teste e defeito é feita
+por rótulo:
+
+    is:issue -label:bug -label:melhoria       os casos de teste
+    is:issue label:bug,melhoria               os defeitos registrados
+    is:issue label:"backlog pós-entrega"      os 30 fora do escopo
+
+Os scripts que mexem nas issues vivem no outro repositório, em
+scripts, e precisam do caminho deste cards-criados.json:
+
+    CAMINHO_CARDS=/c/projetos/maluzices-cozinha-saudavel.wiki/cards-criados.json \
+      node scripts/reagruparPorEndpoint.js --issues
+
+    reagruparPorEndpoint.js   recalcula o identificador de todos os casos a
+                              partir do endpoint, reescreve as duas planilhas e
+                              renomeia as issues. Simulação por padrão.
+    limparRotulos.js          apaga as famílias de rótulo que deixaram de valer.
+    gerarChecklist.js         gera o checklist visual de execução.
+
+Todos são seguros para rodar de novo: conferem o estado atual antes de agir.
+
+
+9. PENDÊNCIAS CONHECIDAS
+------------------------
+
+1. O repositório tem README.md, mas ele não menciona a suíte de testes. A wiki não afirma que ele
+   existe. Quando for criado, vale apontar para a wiki logo no início.
+
+2. O material de apoio docs/Como funciona o workflow testes-api.md está na
+   lista do .gitignore, ou seja, não é versionado. A página 05
+   desta wiki passa a ser a versão publicada desse conteúdo. Se o rascunho não
+   for mais necessário, ele pode ser removido da máquina sem perda.
+
+3. A página 05 descreve um achado que o CI produziu e que o código atual da API
+   já resolve. Ao abrir o próximo pull request, confira o resultado da execução
+   e atualize a seção "O achado que este CI produziu" se ela ficar defasada.
+
+4. Dois achados de leitura da API continuam sem issue aberta: a colisão de rota
+   entre /pedidos/resumo e /pedidos/{id}, que faz DELETE /pedidos/resumo
+   responder 400 em vez de 405, e a ordem do header Allow, que começa por
+   OPTIONS e contradiz a tabela da documentação.

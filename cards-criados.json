@@ -1,0 +1,506 @@
+{
+  "CRIT-33.7": {
+    "numero": 9,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/9"
+  },
+  "CRIT-41": {
+    "numero": 10,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/10"
+  },
+  "CRIT-42.1": {
+    "numero": 11,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/11"
+  },
+  "CRIT-42.3": {
+    "numero": 12,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/12"
+  },
+  "CRIT-42.5": {
+    "numero": 13,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/13"
+  },
+  "CRIT-42.6": {
+    "numero": 14,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/14"
+  },
+  "CRIT-42.7": {
+    "numero": 15,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/15"
+  },
+  "CRIT-43.1": {
+    "numero": 16,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/16"
+  },
+  "CRIT-43.2": {
+    "numero": 17,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/17"
+  },
+  "CRIT-46": {
+    "numero": 18,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/18"
+  },
+  "CRIT-47.2": {
+    "numero": 19,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/19"
+  },
+  "CRIT-48": {
+    "numero": 20,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/20"
+  },
+  "CRIT-49.1": {
+    "numero": 21,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/21"
+  },
+  "CRIT-49.2": {
+    "numero": 22,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/22"
+  },
+  "CRIT-01": {
+    "numero": 23,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/23"
+  },
+  "CRIT-02": {
+    "numero": 24,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/24"
+  },
+  "CRIT-03.1": {
+    "numero": 25,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/25"
+  },
+  "CRIT-03.2": {
+    "numero": 26,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/26"
+  },
+  "CRIT-03.3": {
+    "numero": 27,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/27"
+  },
+  "CRIT-04.1": {
+    "numero": 28,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/28"
+  },
+  "CRIT-04.2": {
+    "numero": 29,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/29"
+  },
+  "CRIT-04.5": {
+    "numero": 30,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/30"
+  },
+  "CRIT-05.1": {
+    "numero": 31,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/31"
+  },
+  "CRIT-05.2": {
+    "numero": 32,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/32"
+  },
+  "CRIT-05.4": {
+    "numero": 33,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/33"
+  },
+  "CRIT-06.1": {
+    "numero": 34,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/34"
+  },
+  "CRIT-06.2": {
+    "numero": 35,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/35"
+  },
+  "CRIT-06.7": {
+    "numero": 36,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/36"
+  },
+  "CRIT-06.8": {
+    "numero": 37,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/37"
+  },
+  "CRIT-07.1": {
+    "numero": 38,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/38"
+  },
+  "CRIT-07.2": {
+    "numero": 39,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/39"
+  },
+  "CRIT-08.1": {
+    "numero": 40,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/40"
+  },
+  "CRIT-08.2": {
+    "numero": 41,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/41"
+  },
+  "CRIT-09.1": {
+    "numero": 42,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/42"
+  },
+  "CRIT-09.2": {
+    "numero": 43,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/43"
+  },
+  "CRIT-10.1": {
+    "numero": 44,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/44"
+  },
+  "CRIT-11": {
+    "numero": 45,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/45"
+  },
+  "CRIT-12.1": {
+    "numero": 46,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/46"
+  },
+  "CRIT-13.1": {
+    "numero": 47,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/47"
+  },
+  "CRIT-13.3": {
+    "numero": 48,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/48"
+  },
+  "CRIT-13.4": {
+    "numero": 49,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/49"
+  },
+  "CRIT-14.1": {
+    "numero": 50,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/50"
+  },
+  "CRIT-14.2": {
+    "numero": 51,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/51"
+  },
+  "CRIT-14.3": {
+    "numero": 52,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/52"
+  },
+  "CRIT-15.1": {
+    "numero": 53,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/53"
+  },
+  "CRIT-15.2": {
+    "numero": 54,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/54"
+  },
+  "CRIT-15.3": {
+    "numero": 55,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/55"
+  },
+  "CRIT-15.4": {
+    "numero": 56,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/56"
+  },
+  "CRIT-15.5": {
+    "numero": 57,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/57"
+  },
+  "CRIT-16.1": {
+    "numero": 58,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/58"
+  },
+  "CRIT-16.2": {
+    "numero": 59,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/59"
+  },
+  "CRIT-17": {
+    "numero": 60,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/60"
+  },
+  "CRIT-33.1": {
+    "numero": 61,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/61"
+  },
+  "CRIT-35.1": {
+    "numero": 62,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/62"
+  },
+  "PERF-02": {
+    "numero": 63,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/63"
+  },
+  "PERF-07.1": {
+    "numero": 64,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/64"
+  },
+  "CRIT-19.1": {
+    "numero": 65,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/65"
+  },
+  "CRIT-19.3": {
+    "numero": 66,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/66"
+  },
+  "CRIT-20.1": {
+    "numero": 67,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/67"
+  },
+  "CRIT-20.2": {
+    "numero": 68,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/68"
+  },
+  "CRIT-33.5": {
+    "numero": 69,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/69"
+  },
+  "PERF-03": {
+    "numero": 70,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/70"
+  },
+  "CRIT-18.1": {
+    "numero": 71,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/71"
+  },
+  "CRIT-18.2": {
+    "numero": 72,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/72"
+  },
+  "CRIT-18.4": {
+    "numero": 73,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/73"
+  },
+  "CRIT-29.1": {
+    "numero": 74,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/74"
+  },
+  "CRIT-30.1": {
+    "numero": 75,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/75"
+  },
+  "CRIT-30.2": {
+    "numero": 76,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/76"
+  },
+  "CRIT-31.1": {
+    "numero": 77,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/77"
+  },
+  "CRIT-32": {
+    "numero": 78,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/78"
+  },
+  "CRIT-33.3": {
+    "numero": 79,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/79"
+  },
+  "CRIT-50.1": {
+    "numero": 80,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/80"
+  },
+  "CRIT-51": {
+    "numero": 81,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/81"
+  },
+  "CRIT-52.1": {
+    "numero": 82,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/82"
+  },
+  "CRIT-52.2": {
+    "numero": 83,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/83"
+  },
+  "CRIT-53": {
+    "numero": 84,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/84"
+  },
+  "CRIT-54.1": {
+    "numero": 85,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/85"
+  },
+  "CRIT-55.1": {
+    "numero": 86,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/86"
+  },
+  "CRIT-55.3": {
+    "numero": 87,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/87"
+  },
+  "CRIT-55.5": {
+    "numero": 88,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/88"
+  },
+  "CRIT-55.7": {
+    "numero": 89,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/89"
+  },
+  "CRIT-56.1": {
+    "numero": 90,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/90"
+  },
+  "CRIT-57.1": {
+    "numero": 91,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/91"
+  },
+  "CRIT-21.1": {
+    "numero": 92,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/92"
+  },
+  "CRIT-21.2": {
+    "numero": 93,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/93"
+  },
+  "CRIT-21.3": {
+    "numero": 94,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/94"
+  },
+  "CRIT-22.1": {
+    "numero": 95,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/95"
+  },
+  "CRIT-22.2": {
+    "numero": 96,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/96"
+  },
+  "CRIT-23.1": {
+    "numero": 97,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/97"
+  },
+  "CRIT-24": {
+    "numero": 98,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/98"
+  },
+  "CRIT-25.1": {
+    "numero": 99,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/99"
+  },
+  "CRIT-26": {
+    "numero": 100,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/100"
+  },
+  "CRIT-27.1": {
+    "numero": 101,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/101"
+  },
+  "CRIT-27.2": {
+    "numero": 102,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/102"
+  },
+  "CRIT-28": {
+    "numero": 103,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/103"
+  },
+  "CRIT-33.4": {
+    "numero": 104,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/104"
+  },
+  "CRIT-33.6": {
+    "numero": 105,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/105"
+  },
+  "CRIT-33.8": {
+    "numero": 106,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/106"
+  },
+  "CRIT-33.9": {
+    "numero": 107,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/107"
+  },
+  "CRIT-33.10": {
+    "numero": 108,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/108"
+  },
+  "CRIT-34.1": {
+    "numero": 109,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/109"
+  },
+  "CRIT-34.2": {
+    "numero": 110,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/110"
+  },
+  "CRIT-47.4": {
+    "numero": 111,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/111"
+  },
+  "CRIT-44.1": {
+    "numero": 112,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/112"
+  },
+  "CRIT-44.2": {
+    "numero": 113,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/113"
+  },
+  "CRIT-45": {
+    "numero": 114,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/114"
+  },
+  "CRIT-36.1": {
+    "numero": 115,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/115"
+  },
+  "CRIT-36.2": {
+    "numero": 116,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/116"
+  },
+  "CRIT-60.1": {
+    "numero": 117,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/117"
+  },
+  "CRIT-60.2": {
+    "numero": 118,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/118"
+  },
+  "CRIT-60.3": {
+    "numero": 119,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/119"
+  },
+  "CRIT-60.4": {
+    "numero": 120,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/120"
+  },
+  "CRIT-61.1": {
+    "numero": 121,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/121"
+  },
+  "CRIT-61.2": {
+    "numero": 122,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/122"
+  },
+  "CRIT-61.3": {
+    "numero": 123,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/123"
+  },
+  "CRIT-61.4": {
+    "numero": 124,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/124"
+  },
+  "CRIT-61.5": {
+    "numero": 125,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/125"
+  },
+  "CRIT-61.6": {
+    "numero": 126,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/126"
+  },
+  "CRIT-62.1": {
+    "numero": 127,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/127"
+  },
+  "CRIT-62.2": {
+    "numero": 128,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/128"
+  },
+  "CRIT-63.1": {
+    "numero": 129,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/129"
+  },
+  "CRIT-63.2": {
+    "numero": 130,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/130"
+  },
+  "CRIT-63.3": {
+    "numero": 131,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/131"
+  },
+  "CRIT-64.1": {
+    "numero": 132,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/132"
+  },
+  "CRIT-64.2": {
+    "numero": 133,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/133"
+  },
+  "CRIT-64.3": {
+    "numero": 134,
+    "url": "https://github.com/pamelatf/cozinha-tests/issues/134"
+  }
+}
