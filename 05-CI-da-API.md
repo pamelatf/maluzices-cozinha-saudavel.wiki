@@ -228,10 +228,8 @@ citar esta seção como estado atual.
    pull request com teste quebrado. Só faz sentido com a suíte verde: um check
    sempre vermelho não serve como portão, porque uma quebra nova passa
    despercebida no meio do vermelho de sempre.
-2. **`repository_dispatch`**, para o repositório da API avisar o de testes
-   quando mudar.
-3. **Revogar o `TOKEN_REPO_API`**, que ficou sem uso depois da unificação.
-4. **Ajustar o título do `HEALTH-02`.** O CI produz *banco fora do ar*, que
+2. **Revogar o `TOKEN_REPO_API`**, que ficou sem uso depois da unificação.
+3. **Ajustar o título do `HEALTH-02`.** O CI produz *banco fora do ar*, que
    recusa a conexão na hora, e não *banco lento*, que estoura o tempo limite. As
    duas condições dão `503`, mas são diferentes, e o título descreve a segunda.
    Para cobrir lentidão de verdade, o caminho é um cenário separado com atraso

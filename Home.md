@@ -30,6 +30,7 @@ defeitos encontrados ficam registrados, não corrigidos por atalho.
 | [06 · Plano de testes](06-Plano-de-testes-da-API) | Escopo, estratégia, riscos e critérios de saída, no formato da ISO/IEC/IEEE 29119-3 |
 | [07 · Casos de teste](07-Casos-de-teste-da-API) | Os 96 casos da entrega, no formato da ISO/IEC/IEEE 29119-3 |
 | [08 · Casos em Gherkin](08-Casos-de-teste-em-Gherkin) | Os mesmos 96 casos em `Dado`, `Quando` e `Então` |
+| [09 · Defeitos encontrados](09-Defeitos-encontrados) | Os achados abertos durante a execução, indexados a partir das Issues do repositório |
 
 ## Como as páginas se conectam
 

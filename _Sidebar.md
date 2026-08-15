@@ -18,6 +18,7 @@
 
 - [04 · Testes da API](04-Testes-da-API)
 - [05 · CI da API](05-CI-da-API)
+- [09 · Defeitos encontrados](09-Defeitos-encontrados)
 
 ---
 

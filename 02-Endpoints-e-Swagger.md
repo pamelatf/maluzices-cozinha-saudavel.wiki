@@ -61,6 +61,11 @@ partir de 1 e `precoUnitario` com `exclusiveMinimum: 0`. Responde 201 com o
 `Pedido` completo. O contrato diz explicitamente que o `valorTotal` é calculado
 no servidor e que qualquer valor enviado no corpo é ignorado.
 
+`quantidade` não declara `maximum`. Um valor grande porém válido pelo contrato
+(`999999999`) não deveria ser recusado — mas hoje derruba a criação com
+`500 ERRO_INTERNO` em vez de responder 201. Registrado como
+[`DEF-013`](09-Defeitos-encontrados).
+
 **`GET /pedidos`** — aceita o parâmetro de consulta `status`, opcional,
 restrito ao enum `StatusPedido`. Valor fora do enum responde 400 com o código
 `STATUS_INVALIDO`.
@@ -82,7 +87,10 @@ com o pedido em `RECEBIDO` ou `EM_PREPARO`, e o 409 usa `TRANSICAO_INVALIDA`.
 Pedido `ENTREGUE` ou já `CANCELADO` responde 409.
 
 **`PATCH /pedidos/{id}/status`** — recebe `AcaoStatusInput` com o campo `acao`,
-restrito a `AVANCAR` ou `RETROCEDER`. Avança ou retrocede uma casa.
+restrito a `AVANCAR` ou `RETROCEDER`. Avança ou retrocede uma casa. O contrato
+não diz se a comparação é sensível a maiúsculas e minúsculas — `avancar` hoje é
+rejeitado com `400 VALIDACAO`, mas isso é lacuna, não regra declarada,
+registrada como [`DEF-011`](09-Defeitos-encontrados).
 
 **`GET /health`** — o contrato é explícito quanto a não ser um "ok" fixo: a
 operação verifica a conexão com o banco por `SELECT 1`, com tempo limite de 2
@@ -100,7 +108,7 @@ das operações acima:
 |---|---|---|
 | `/auth/login` | `POST` | `OPTIONS` |
 | `/pedidos` | `GET`, `POST` | `HEAD`, `OPTIONS` |
-| `/pedidos/resumo` | `GET` | `HEAD`, `OPTIONS` |
+| `/pedidos/resumo` | `GET` | `HEAD`, `OPTIONS`¹ |
 | `/pedidos/{id}` | `GET`, `PATCH`, `DELETE` | `HEAD`, `OPTIONS` |
 | `/pedidos/{id}/status` | `PATCH` | `OPTIONS` |
 | `/health` | `GET` | `HEAD`, `OPTIONS` |
@@ -109,6 +117,12 @@ das operações acima:
 mesma rota. Nenhum dos dois tem operação própria no `openapi.yaml`, o que é
 uma lacuna conhecida. A ordem dos métodos dentro do header não é significativa
 em HTTP e não deve ser objeto de asserção literal.
+
+¹ Declarado, mas não implementado para `DELETE`: em vez do `405` esperado,
+`DELETE /pedidos/resumo` é capturado pela rota dinâmica `/pedidos/{id}` e
+responde `400 VALIDACAO`, tratando `resumo` como se fosse o valor de `id`. É
+violação de contrato, registrada como
+[`DEF-009`](09-Defeitos-encontrados).
 
 ## O formato de erro
 
@@ -127,6 +141,12 @@ Um único schema, `ErroResponse`, atende todos os erros de todas as operações:
 Os três campos são obrigatórios. `detalhes` é um array de `ErroDetalhe`, cada
 um com `campo` e `problema`, e só vem preenchido em erro de validação. Nos
 demais casos é um array vazio, nunca `null`.
+
+Para campos dentro de um item do pedido, o contrato usa colchetes no índice —
+`itens[0].quantidade`, no exemplo da resposta 400 de `POST /pedidos`. A
+implementação devolve ponto — `itens.0.quantidade` — divergindo do formato
+declarado. É violação de contrato, registrada como
+[`DEF-012`](09-Defeitos-encontrados).
 
 Os códigos que aparecem nos exemplos do contrato são oito:
 

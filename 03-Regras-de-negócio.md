@@ -77,14 +77,28 @@ Ordem de preparo: `RECEBIDO → EM_PREPARO → PRONTO → ENTREGUE`.
 | Regra | Comportamento | Estado |
 |---|---|---|
 | `AVANCAR` | Move uma casa para frente. Não existe pular etapa | Declarada |
-| `RETROCEDER` | Move uma casa para trás. Em `RECEBIDO` é inválido | Declarada |
-| `ENTREGUE` | Estado final. Não avança nem retrocede: `409 TRANSICAO_INVALIDA` | Declarada |
+| `RETROCEDER` | Move uma casa para trás. Em `RECEBIDO` é inválido | Decidida² |
+| `ENTREGUE` | Estado final. Não avança nem retrocede: `409 TRANSICAO_INVALIDA` | Declarada¹ |
 | `DELETE` | Cancela a partir de qualquer status, exceto `ENTREGUE` | Declarada |
 | Cancelar `ENTREGUE` ou `CANCELADO` | `409 TRANSICAO_INVALIDA` | Declarada |
 | `CANCELADO` | Também é final: não avança, não retrocede, não cancela de novo | Decidida |
 | Efeito colateral | A transição muda apenas `status` e `atualizadoEm`. Cliente, observação, itens, `valorTotal` e `criadoEm` ficam intactos | Decidida |
 
 Implementado em `src/domain/statusPedido.ts`.
+
+¹ Declarada no contrato, mas **não implementada corretamente para
+`RETROCEDER`**: a execução de `STATUS-06` mostra que `RETROCEDER` a partir de
+`ENTREGUE` responde `200`, não `409`. `AVANCAR` a partir de `ENTREGUE` está
+correto. É violação de contrato, não lacuna, registrada como
+[`DEF-007`](09-Defeitos-encontrados).
+
+² Não estava declarada: o contrato descrevia a cadeia de avanço e informava que
+o endpoint também permite retroceder, mas não dizia o que acontece quando
+`RETROCEDER` chega em `RECEBIDO`, o primeiro estado, sem estado anterior para
+onde voltar. A regra foi decidida (transição inválida, `409
+TRANSICAO_INVALIDA`) e incorporada ao cenário `STATUS-07`, registrada como
+[`DEF-010`](09-Defeitos-encontrados). O contrato ainda não foi atualizado para
+declarar essa borda.
 
 **Em aberto.** Não há histórico nem trilha de auditoria das transições, e não
 há controle otimista de concorrência: duas transições simultâneas no mesmo
@@ -259,6 +273,8 @@ observam e registram, em vez de afirmar um resultado esperado.
 | Autenticação | Sem refresh de token |
 | Autenticação | Sem limitação de taxa no login |
 | Autenticação | Sem `maxLength` em `usuario` e `senha` |
+| Estados | Sensibilidade a maiúsculas/minúsculas em `acao` não definida (`DEF-011`) |
+| Criação | `quantidade` sem `maximum`; um valor grande e válido pelo contrato derruba a criação com `500` em vez de `201` (`DEF-013`) |
 
 ## Para onde ir agora
 

@@ -97,8 +97,11 @@ sem economizar esforço nenhum.
 - A API é exercitada em ambiente local ou no ambiente descartável do CI. Não há
   ambiente de homologação compartilhado.
 - Não há dados de produção. A massa vem dos dois seeds do repositório da API.
-- O repositório da API é privado; o acesso do CI depende de um token que expira
-  em novembro de 2026.
+- O repositório é público, unificado (aplicação e suíte no mesmo lugar). Não
+  existe mais token de acesso entre repositórios para o CI depender — essa
+  restrição valia antes da unificação, quando a suíte vivia em
+  `cozinha-tests`, separada da API, e precisava do `TOKEN_REPO_API` para
+  alcançá-la.
 - O papel exercido é o de quem testa. Defeitos encontrados são registrados,
   não corrigidos.
 
@@ -234,11 +237,17 @@ nunca apenas os casos que haviam falhado.
 
 | Métrica | Onde é lida | Valor hoje |
 |---|---|---|
-| Cobertura de casos automatizados | Página 07, campo Automação | 11 de 96 |
-| Casos críticos automatizados | Matriz, coluna Severidade | 1 de 24 |
+| Cobertura de casos automatizados | Página 07, campo Automação | 64 de 96 |
+| Casos críticos automatizados | Matriz, coluna Severidade | 23 de 24 |
 | Casos com lacuna de contrato | Matriz, coluna Lacuna | 64 de 96 |
-| Casos com veredicto preenchido | Matriz, coluna Veredicto | 11 de 96 |
+| Casos com veredicto preenchido | Matriz, coluna Veredicto | 11 de 96* |
 | Casos com pendência de ambiente | Matriz, coluna Pendência | 13 de 96 |
+
+\* O veredicto só é atualizado rodando `atualizar-veredictos.js` contra um
+relatório novo do CI. Esta linha reflete a última execução processada, não a
+suíte atual — o número de casos automatizados já subiu para 64, mas parte
+deles ainda não teve o veredicto da execução mais recente registrado na
+matriz.
 
 A cobertura por endpoint está em [Testes da API](04-Testes-da-API).
 
@@ -261,7 +270,6 @@ A cobertura por endpoint está em [Testes da API](04-Testes-da-API).
 | Risco | Impacto | Tratamento |
 |---|---|---|
 | Viés de quem construiu a aplicação testar a própria aplicação | Alto | Casos derivados do contrato e das regras publicadas, com varredura obrigatória por heurística |
-| Expiração do token de acesso ao repositório privado quebrando o CI | Médio | Data registrada em [CI da API](05-CI-da-API); a falha não é autoexplicativa |
 | Massa incompleta por rodar só um dos dois seeds | Alto | Documentado nas páginas 01, 04 e 05, e garantido pelo CI |
 | Divergência entre a matriz e os identificadores usados no código | Médio | O script da página 07 lê a coluna `ID anterior` e reconhece os identificadores anteriores à renumeração |
 | Relatório sobrescrito quando o Mocha roda duas vezes no mesmo job | Médio | `reportFilename` distinto por execução, já aplicado no workflow |
@@ -290,9 +298,11 @@ registrado, nunca corrigido no mesmo movimento.**
 | Suíte de login automatizada | Concluído |
 | Suíte de health check automatizada, com injeção de falha no CI | Concluído |
 | Workflow de CI subindo ambiente completo | Concluído |
-| Suíte de criação de pedido | Não iniciado |
-| Suíte de consulta, edição, status e cancelamento | Não iniciado |
-| Casos transversais de verbo e contrato | Parcial, só os de `/health` |
+| Suíte de status do pedido (avançar e retroceder) | Concluído — 13 de 13 |
+| Suíte de resumo de pedidos | Quase concluído — 5 de 6 |
+| Casos transversais de verbo e contrato | Quase concluído — 5 de 6 |
+| Suíte de criação e listagem de pedido | Em andamento — 18 de 32 |
+| Suíte de consulta, edição e cancelamento por id | Em andamento — 6 de 19 |
 | Suíte de performance em k6 | Adiada para depois da entrega |
 | Check de CI obrigatório na `main` | Bloqueado pelos achados em aberto |
 

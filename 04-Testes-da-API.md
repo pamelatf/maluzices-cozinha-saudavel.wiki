@@ -9,17 +9,30 @@ mock: é teste de API de ponta a ponta, pela porta HTTP.
 ```
 maluzices-cozinha-saudavel/
 ├─ config/
-│  ├─ ambiente.js            monta o cliente HTTP e carrega as credenciais
-│  └─ config.example.json    modelo do config local
+│  ├─ ambiente.js                   monta o cliente HTTP e carrega as credenciais
+│  └─ config.example.json           modelo do config local
 ├─ fixtures/
-│  └─ erros.js               corpos de erro esperados, como funções
+│  ├─ erros.js                      corpos de erro esperados, como funções
+│  ├─ criarPedido.json              payload válido de pedido, base dos testes
+│  ├─ getResumo.json                fixture de resposta do resumo
+│  ├─ naoAutenticado.json           corpo esperado do 401 sem token
+│  ├─ casosCamposObrigatorios.json  casos de campo obrigatório ausente
+│  ├─ casosPrecoInvalido.json       casos de precoUnitario inválido
+│  ├─ casosPrecoDecimal.json        casos de arredondamento em centavos
+│  └─ casosQuantidadeInvalida.json  casos de quantidade inválida
 ├─ helpers/
-│  └─ autenticacao.js        obterToken()
+│  ├─ autenticacao.js        obterToken()
+│  ├─ removerCampo.js        remove um campo do payload de pedido, por nome
+│  └─ tokenInvalido.js       adulterarAssinatura(), ainda sem uso em nenhum teste
 ├─ test/
 │  ├─ auth.login.test.js     POST /auth/login
 │  ├─ health.test.js         GET /health e verbos não permitidos
-│  └─ pedidos.test.js        ainda vazio
+│  ├─ pedidos.test.js        POST e GET /pedidos, listagem e criação
+│  ├─ pedido.id.test.js      GET, PATCH e DELETE /pedidos/{id}
+│  ├─ pedidos.resumo.test.js GET /pedidos/resumo
+│  └─ geral.test.js          casos transversais, todos os endpoints
 ├─ docs/                     matriz, checklist visual e apoio
+├─ scripts/                  gera o checklist visual e reagrupa casos por endpoint
 ├─ .github/workflows/
 │  └─ testes-api.yml         a integração contínua
 ├─ .env.example
@@ -55,7 +68,7 @@ Nenhum arquivo de teste monta URL na mão. Todos importam o `api` daqui.
 
 ### `fixtures/erros.js`
 
-Guarda o **corpo esperado** dos erros, e não apenas o status. Três entradas
+Guarda o **corpo esperado** dos erros, e não apenas o status. Seis entradas
 hoje:
 
 ```javascript
@@ -65,21 +78,59 @@ metodoNaoPermitido('POST', '/health')
 //   detalhes: [] }
 
 credenciaisInvalidas
+validacao(detalhes)
 campoObrigatorio('usuario')
+transicaoInvalida
+rotaNaoEncontrada
 ```
 
-Duas delas são funções porque a mensagem muda com o verbo, a rota ou o campo.
-A vantagem aparece na asserção: em vez de conferir só o status, o teste compara
-o objeto inteiro com `to.deep.equal`. Um `405` com a mensagem errada não passa.
+Quatro delas são funções porque a mensagem muda com o verbo, a rota, o campo ou
+a lista de `detalhes`. A vantagem aparece na asserção: em vez de conferir só o
+status, o teste compara o objeto inteiro com `to.deep.equal`. Um `405` com a
+mensagem errada não passa.
 
-### `helpers/autenticacao.js`
+### Fixtures de dados, em JSON
 
-Uma função, `obterToken(usuario, senha)`, que faz `POST /auth/login` e devolve
-o `token` do corpo. Por padrão usa as credenciais do ambiente.
+Além de `erros.js`, a pasta `fixtures/` guardou massa de dados em arquivos
+`.json` separados, um padrão que apareceu com a suíte de `pedidos.test.js`:
 
-Ela depende do caso `AUTH-01`, o caminho feliz do login. Se o login quebrar,
-todo teste de rota protegida quebra junto, e é por isso que o `AUTH-01` é o
+| Arquivo | Conteúdo |
+|---|---|
+| `criarPedido.json` | O payload válido usado como base por quase todo teste que precisa de um pedido |
+| `getResumo.json` | O corpo esperado de `GET /pedidos/resumo` |
+| `naoAutenticado.json` | O corpo esperado do `401 NAO_AUTENTICADO` |
+| `casosCamposObrigatorios.json` | Lista de casos, cada um removendo um campo diferente do payload |
+| `casosPrecoInvalido.json`, `casosPrecoDecimal.json`, `casosQuantidadeInvalida.json` | Listas de valores de entrada inválidos ou de borda, um por caso |
+
+O ganho é o mesmo do padrão já usado em `health.test.js` (ver
+[Como um teste é escrito aqui](#como-um-teste-é-escrito-aqui)): os arquivos
+`casos*.json` viram uma lista que o teste percorre com `.forEach`, então
+acrescentar um caso novo é acrescentar uma linha no JSON, não duplicar um
+bloco de teste inteiro.
+
+### `helpers/`
+
+Três funções de apoio, cada uma resolvendo um problema que apareceria
+repetido em vários arquivos de teste se não existisse:
+
+**`autenticacao.js`** — `obterToken(usuario, senha)` faz `POST /auth/login` e
+devolve o `token` do corpo. Por padrão usa as credenciais do ambiente. Ela
+depende do caso `AUTH-01`, o caminho feliz do login. Se o login quebrar, todo
+teste de rota protegida quebra junto, e é por isso que o `AUTH-01` é o
 primeiro caso da matriz a ser automatizado.
+
+**`removerCampo.js`** — `removerCampo(bodyPedido, campo)` devolve uma cópia do
+payload de pedido sem o campo indicado, incluindo campos aninhados como
+`itens[0].nome`. É o que faz `casosCamposObrigatorios.json` funcionar: o teste
+não escreve um payload incompleto na mão para cada campo, ele parte do payload
+válido e remove um de cada vez.
+
+**`tokenInvalido.js`** — `adulterarAssinatura(token)` troca o último caractere
+da assinatura do JWT. Existe na pasta, mas nenhum arquivo de teste o importa
+ainda: o `GERAL-02` (assinatura adulterada) resolve isso hoje concatenando
+texto ao token na hora, direto no teste, em vez de chamar essa função. Não
+atrapalha nada, mas é código morto — vale ligar um ao outro numa próxima
+passada, ou remover o helper se a abordagem inline for a definitiva.
 
 ## Como executar
 
@@ -163,44 +214,76 @@ lista.
 
 ## O que já está coberto
 
-**11 dos 96 casos** da matriz têm teste escrito, o que dá 11,5%. A cobertura é
-desigual de propósito: começou pelo que sustenta o resto.
+**64 dos 96 casos** da matriz têm teste escrito, o que dá 66,7%. Quatro casos
+adicionais (`AUTH-09`, `AUTH-11`, `AUTH-12`, `GERAL-05`) estão fora do escopo
+de automação por decisão, não por atraso — ver a nota sobre eles ao final
+desta seção. Descontando os quatro, a cobertura do que **deveria** ser
+automatizado é 64 de 92, ou 69,6%.
 
 | Grupo | Endpoint | Casos | Automatizados |
 |---|---|---|---|
-| `AUTH` | `/auth/login` | 13 | 4 |
-| `PEDIDOS` | `/pedidos` | 32 | 0 |
-| `PEDIDO-ID` | `/pedidos/{id}` | 19 | 0 |
-| `RESUMO` | `/pedidos/resumo` | 6 | 0 |
-| `STATUS` | `/pedidos/{id}/status` | 13 | 0 |
+| `AUTH` | `/auth/login` | 13 | 10 |
+| `PEDIDOS` | `/pedidos` | 32 | 18 |
+| `PEDIDO-ID` | `/pedidos/{id}` | 19 | 6 |
+| `RESUMO` | `/pedidos/resumo` | 6 | 5 |
+| `STATUS` | `/pedidos/{id}/status` | 13 | 13 |
 | `HEALTH` | `/health` | 7 | 7 |
-| `GERAL` | Todos os endpoints | 6 | 0 |
-| **Total** | | **96** | **11** |
+| `GERAL` | Todos os endpoints | 6 | 5 |
+| **Total** | | **96** | **64** |
 
-Os dois grupos cobertos são justamente os dos endpoints públicos, e isso não é
-coincidência. O login é pré-requisito de qualquer teste de rota protegida, e o
-health check é o que o CI usa para saber que a API subiu antes de começar. A
-suíte cobriu primeiro o que ela mesma precisa para funcionar.
+Dois grupos já estão fechados: `HEALTH` e `STATUS`, ambos em 100%. `RESUMO` e
+`GERAL` faltam um caso cada. O grupo `PEDIDO-ID` é o que está mais atrás
+proporcionalmente, com 6 de 19 — o maior bloco em aberto da entrega.
 
-Por severidade, os 11 automatizados são 1 crítico, 5 altos e 5 médios. Quatro
-dos cinco de severidade Média são os verbos não permitidos em `/health`, e o
-quinto é o `HEALTH-03`, que confere que o health check ignora token inválido.
-Entraram no escopo por já estarem prontos e verdes.
+Por severidade, os 64 automatizados são 23 críticos, 36 altos e 5 médios — ou
+seja, 23 dos 24 casos Crítica da entrega já têm teste escrito. O único crítico
+que falta é justamente `AUTH-09`, fora do escopo de automação por decisão (ver
+abaixo).
 
 Um detalhe de rastreabilidade: o título de cada `it` começa pelo identificador
 atual do caso, e a matriz guarda os identificadores de esquemas anteriores na
 coluna `ID anterior`. É o que permite ao gerador da página 07 reconhecer um
 teste mesmo quando a renumeração é mais recente que o arquivo.
 
+Dois casos merecem nota à parte, porque não são reconhecidos por um `it` com
+o próprio identificador no nome, e o gerador da página 07 só passou a
+encontrá-los depois de ajustado:
+
+- **`PEDIDOS-04`, `PEDIDOS-05` e `PEDIDOS-06`** são orientados a dados: o
+  identificador vive dentro de `fixtures/casosCamposObrigatorios.json`, não no
+  texto de um `it`. O teste em `pedidos.test.js` percorre esse arquivo com
+  `.forEach`, então os três casos rodam de verdade, só não apareciam para uma
+  busca que olhasse apenas os arquivos de `test/`.
+- **`PEDIDOS-16`** foi unificado no mesmo bloco de `PEDIDOS-15`: a mesma
+  asserção cobre `status` e os demais campos que o servidor deve ignorar no
+  corpo da criação. Não existe um `it` próprio para ele.
+
+### Os quatro casos fora do escopo de automação
+
+`AUTH-09`, `AUTH-11`, `AUTH-12` e `GERAL-05` não entram no denominador de
+cobertura por decisão, registrada na planilha de cobertura:
+
+| Caso | Por quê |
+|---|---|
+| `AUTH-09` | Força bruta: exige execução isolada e carga em k6, fora da suíte de CI |
+| `AUTH-11` | Inspeção manual do `openapi.yaml`, evidenciada por captura de tela |
+| `AUTH-12` | Inspeção manual do banco, fora da superfície da API |
+| `GERAL-05` | Verificação de infraestrutura (HTTPS/TLS), depende do ambiente de deploy |
+
 ## O que falta
 
-1. **`test/pedidos.test.js` está vazio**, com zero byte. Os 32 casos da coleção
-   de pedidos ainda não têm nenhuma linha escrita, e é o maior bloco da entrega.
-2. Faltam quatro arquivos, um por endpoint: `pedidos.id.test.js` com 19 casos,
-   `pedidos.status.test.js` com 13, `pedidos.resumo.test.js` com 6 e
-   `geral.test.js` com os 6 transversais.
-3. Somando, são 85 casos por escrever contra os 11 prontos. Os 6 do `geral` não
-   dependem de massa de pedido e podem ser feitos em paralelo com o resto.
+32 casos ainda não têm teste escrito, concentrados em dois grupos:
+
+1. **`PEDIDO-ID`** é o maior bloco em aberto: 13 dos 19 casos, em
+   `test/pedido.id.test.js`, que já existe e já cobre `STATUS` por inteiro,
+   mas ainda não cobre todos os cenários de edição e cancelamento por id.
+2. **`PEDIDOS`** tem 14 casos por escrever em `test/pedidos.test.js`, que já
+   existe e já tem 18 casos verdes.
+3. Os grupos `AUTH`, `RESUMO` e `GERAL` têm 3, 1 e 1 caso restante,
+   respectivamente — o suficiente para fechar cada um em uma sessão curta.
+4. `PEDIDOS-14` e `RESUMO-04` foram deliberadamente adiados para depois da
+   entrega: os dois exigem alterar o ambiente (limite superior de itens e uma
+   base zerada, respectivamente), custo que não compensa dentro do prazo.
 
 ## Para onde ir agora
 

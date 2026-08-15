@@ -1,7 +1,25 @@
 {
-  "_leia-me": "Observações escritas à mão, com precedência sobre o texto gerado por atualizar-veredictos.js. Use para registrar a causa de uma falha depois de investigada. Apague a entrada quando ela deixar de valer.",
-  "AUTH-02": "Execução do CI de 2026-08-07: falhou, mas o defeito é da automação, não da API. O critério da matriz pede 400 com codigo VALIDACAO e detalhes apontando o campo que faltou, e é isso que a API entrega. O teste falha porque a fixture campoObrigatorio exige o texto 'Campo obrigatório.', enquanto a API devolve 'Required' quando o campo está ausente. Achado à parte: o exemplo do 400 no openapi.yaml promete 'Campo obrigatório.', então há divergência entre contrato e implementação na mensagem de campo ausente.",
-  "AUTH-04": "Execução do CI de 2026-08-07: falhou por asserção incorreta no teste. O critério da matriz pede 400 com codigo VALIDACAO, e a API devolve exatamente isso, com detalhe 'Expected string, received number'. O teste compara o corpo com a fixture credenciaisInvalidas, que é o erro 401 de credencial errada. As duas asserções do teste não podem ser verdadeiras juntas.",
-  "AUTH-05": "Execução do CI de 2026-08-07: falhou por asserção incorreta no teste. O critério da matriz pede 400 com codigo VALIDACAO e detalhes citando os dois campos obrigatórios, e a API devolve os dois. O teste compara o mesmo objeto com campoObrigatorio('usuario') e depois com campoObrigatorio('senha'), cada uma esperando um único detalhe. Sendo igualdade profunda, as duas se excluem.",
-  "HEALTH-02": "Execução do CI de 2026-08-07: passou no relatório banco-indisponivel, que roda o caso isolado depois de um docker stop no contêiner do MySQL. No relatório suite ele é excluído pelo --grep --invert, porque com o banco no ar a API responde 200 e o caso falharia por falta da condição que ele testa. Ressalva de precisão: o CI produz banco fora do ar, que recusa a conexão na hora, e não banco lento, que estoura o tempo limite de 2 segundos. As duas condições dão 503, mas o título do teste descreve a segunda."
+  "_leia-me": "Texto do campo Obtido, escrito à mão a partir do relatório do CI. Tem precedência sobre o texto gerado por atualizar-veredictos.js e sobrevive às próximas execuções. Apague a entrada quando ela deixar de valer.",
+
+  "AUTH-01": "Passou. Execução de 2026-08-11 no CI. A API respondeu 200 com token JWT não vazio e expiraEm em string. Ressalva de cobertura: o teste confere apenas que o token não está vazio e que o expiraEm é string. Ele não chama GET /pedidos com o token, então o caso ainda não prova que o token é utilizável, que é o que o título promete.",
+
+  "AUTH-02": "Falhou, e o defeito é da automação, não da API. Obtido: 400 com codigo VALIDACAO, mensagem 'Payload inválido.' e detalhes apontando o campo que faltou, com problema 'Required'. É exatamente o que o critério da matriz pede. O teste falha porque a fixture campoObrigatorio exige o texto 'Campo obrigatório.'. Achado à parte, este sim da API: o exemplo do 400 no openapi.yaml promete 'Campo obrigatório.', então contrato e implementação divergem na mensagem de campo ausente.",
+
+  "AUTH-04": "Falhou por asserção incorreta no teste. Obtido: 400 com codigo VALIDACAO, detalhes com campo 'usuario' e problema 'Expected string, received number'. É o que o critério pede. O teste compara o corpo com a fixture credenciaisInvalidas, que é o erro 401 de credencial errada. As duas asserções não podem ser verdadeiras juntas: ou o status é 400 de validação, ou o corpo é o de credencial inválida.",
+
+  "AUTH-05": "Falhou por asserção incorreta no teste. Obtido: 400 com codigo VALIDACAO e detalhes citando os dois campos obrigatórios, usuario e senha, ambos com problema 'Required'. É exatamente o que o critério pede. O teste compara o mesmo objeto com campoObrigatorio('usuario') e depois com campoObrigatorio('senha'), cada uma esperando um único detalhe. Sendo igualdade profunda, uma exclui a outra sempre.",
+
+  "HEALTH-01": "Passou. Obtido: 200 com status 'ok', sem enviar header Authorization. Confirma que o health check permanece público, como o contrato declara com security vazio.",
+
+  "HEALTH-02": "Passou no relatório banco-indisponivel, que roda o caso isolado depois de um docker stop no contêiner do MySQL. Obtido: 503 com status 'indisponivel'. No relatório suite ele é excluído pelo --grep --invert, porque com o banco no ar a API responde 200 e o caso falharia por falta da condição que testa. Ressalva de precisão: o CI produz banco fora do ar, que recusa a conexão na hora, e não banco lento, que estouraria o tempo limite de 2 segundos. As duas condições dão 503, mas o título do teste descreve a segunda.",
+
+  "HEALTH-03": "Passou. Obtido: 200 com status 'ok' mesmo enviando Authorization: Bearer token.invalido.aqui. O token é ignorado na rota pública, que é o comportamento correto.",
+
+  "HEALTH-04": "Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando POST e /health, idêntico nas duas. Confirma que o 405 é resolvido antes da camada de autenticação.",
+
+  "HEALTH-05": "Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando PATCH e /health, idêntico nas duas.",
+
+  "HEALTH-06": "Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando PUT e /health, idêntico nas duas.",
+
+  "HEALTH-07": "Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando DELETE e /health, idêntico nas duas."
 }

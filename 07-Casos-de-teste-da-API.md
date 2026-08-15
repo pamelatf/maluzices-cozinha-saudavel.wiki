@@ -6,7 +6,7 @@ Os **96 casos** da matriz de casos da entrega, no formato de
 especificação de caso de teste da ISO/IEC/IEEE 29119-3. A matriz é a fonte;
 esta página é uma apresentação dela.
 
-Estado da automação: **11 de 96** casos têm teste
+Estado da automação: **64 de 96** casos têm teste
 escrito. O restante está especificado e aguardando implementação.
 
 ## Como cada campo foi obtido
@@ -76,7 +76,7 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a autenticação não escreve no banco.
 
-**Observação da execução.** Execução de 2026-08-07: 1 execução, todas verdes.
+**Observação da execução.** Passou. Execução de 2026-08-11 no CI. A API respondeu 200 com token JWT não vazio e expiraEm em string. Ressalva de cobertura: o teste confere apenas que o token não está vazio e que o expiraEm é string. Ele não chama GET /pedidos com o token, então o caso ainda não prova que o token é utilizável, que é o que o título promete.
 
 **Lacuna de contrato.** LoginResponse não declara o tipo do token, então o cliente precisa saber por fora que é Bearer.
 
@@ -105,7 +105,7 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a autenticação não escreve no banco.
 
-**Observação da execução.** Execução do CI de 2026-08-07: falhou, mas o defeito é da automação, não da API. O critério da matriz pede 400 com codigo VALIDACAO e detalhes apontando o campo que faltou, e é isso que a API entrega. O teste falha porque a fixture campoObrigatorio exige o texto 'Campo obrigatório.', enquanto a API devolve 'Required' quando o campo está ausente. Achado à parte: o exemplo do 400 no openapi.yaml promete 'Campo obrigatório.', então há divergência entre contrato e implementação na mensagem de campo ausente.
+**Observação da execução.** Falhou, e o defeito é da automação, não da API. Obtido: 400 com codigo VALIDACAO, mensagem 'Payload inválido.' e detalhes apontando o campo que faltou, com problema 'Required'. É exatamente o que o critério da matriz pede. O teste falha porque a fixture campoObrigatorio exige o texto 'Campo obrigatório.'. Achado à parte, este sim da API: o exemplo do 400 no openapi.yaml promete 'Campo obrigatório.', então contrato e implementação divergem na mensagem de campo ausente.
 
 **Lacuna de contrato.** usuario e senha não têm maxLength. Uma senha de vários megabytes seria processada.
 
@@ -121,7 +121,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIT-42.3, CRIT-42.4 |
 | Item de teste | `POST /auth/login` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Operação pública pelo contrato: não exige token. |
-| Automação | Não automatizado. Destino previsto: `test/auth.login.test.js` |
+| Automação | Automatizado em `test/auth.login.test.js` |
 
 **Objetivo.** LoginInput declara usuario e senha como required, sem tamanho mínimo, máximo nem pattern. Verificar a validação antes de qualquer consulta ao banco.
 
@@ -137,12 +137,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "AUTH-03"`
 
-### AUTH-04 — Campos de login ausentes, vazios e com tipo incorreto — usuario com tipo incorreto
+### AUTH-04 — Login com usuario numérico devolve 400 VALIDACAO
 
 | Campo | Valor |
 |---|---|
 | ID | AUTH-04 |
-| Título | Campos de login ausentes, vazios e com tipo incorreto — usuario com tipo incorreto |
+| Título | Login com usuario numérico devolve 400 VALIDACAO |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIT-42.5 |
 | Item de teste | `POST /auth/login` |
@@ -160,18 +160,18 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a autenticação não escreve no banco.
 
-**Observação da execução.** Execução do CI de 2026-08-07: falhou por asserção incorreta no teste. O critério da matriz pede 400 com codigo VALIDACAO, e a API devolve exatamente isso, com detalhe 'Expected string, received number'. O teste compara o corpo com a fixture credenciaisInvalidas, que é o erro 401 de credencial errada. As duas asserções do teste não podem ser verdadeiras juntas.
+**Observação da execução.** Falhou por asserção incorreta no teste. Obtido: 400 com codigo VALIDACAO, detalhes com campo 'usuario' e problema 'Expected string, received number'. É o que o critério pede. O teste compara o corpo com a fixture credenciaisInvalidas, que é o erro 401 de credencial errada. As duas asserções não podem ser verdadeiras juntas: ou o status é 400 de validação, ou o corpo é o de credencial inválida.
 
 **Lacuna de contrato.** usuario e senha não têm maxLength. Uma senha de vários megabytes seria processada.
 
 **Execução.** `npx mocha --grep "AUTH-04"`
 
-### AUTH-05 — Campos de login ausentes, vazios e com tipo incorreto — corpo vazio
+### AUTH-05 — Login com corpo vazio aponta usuario e senha como obrigatórios
 
 | Campo | Valor |
 |---|---|
 | ID | AUTH-05 |
-| Título | Campos de login ausentes, vazios e com tipo incorreto — corpo vazio |
+| Título | Login com corpo vazio aponta usuario e senha como obrigatórios |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIT-42.6 |
 | Item de teste | `POST /auth/login` |
@@ -189,23 +189,23 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a autenticação não escreve no banco.
 
-**Observação da execução.** Execução do CI de 2026-08-07: falhou por asserção incorreta no teste. O critério da matriz pede 400 com codigo VALIDACAO e detalhes citando os dois campos obrigatórios, e a API devolve os dois. O teste compara o mesmo objeto com campoObrigatorio('usuario') e depois com campoObrigatorio('senha'), cada uma esperando um único detalhe. Sendo igualdade profunda, as duas se excluem.
+**Observação da execução.** Falhou por asserção incorreta no teste. Obtido: 400 com codigo VALIDACAO e detalhes citando os dois campos obrigatórios, usuario e senha, ambos com problema 'Required'. É exatamente o que o critério pede. O teste compara o mesmo objeto com campoObrigatorio('usuario') e depois com campoObrigatorio('senha'), cada uma esperando um único detalhe. Sendo igualdade profunda, uma exclui a outra sempre.
 
 **Lacuna de contrato.** usuario e senha não têm maxLength. Uma senha de vários megabytes seria processada.
 
 **Execução.** `npx mocha --grep "AUTH-05"`
 
-### AUTH-06 — Campos de login ausentes, vazios e com tipo incorreto — senha sem limite de tamanho
+### AUTH-06 — Senha de 100 mil caracteres é processada por falta de maxLength
 
 | Campo | Valor |
 |---|---|
 | ID | AUTH-06 |
-| Título | Campos de login ausentes, vazios e com tipo incorreto — senha sem limite de tamanho |
+| Título | Senha de 100 mil caracteres é processada por falta de maxLength |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIT-42.7 |
 | Item de teste | `POST /auth/login` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Operação pública pelo contrato: não exige token. |
-| Automação | Não automatizado. Destino previsto: `test/auth.login.test.js` |
+| Automação | Automatizado em `test/auth.login.test.js` |
 
 **Objetivo.** LoginInput declara usuario e senha como required, sem tamanho mínimo, máximo nem pattern. Verificar a validação antes de qualquer consulta ao banco.
 
@@ -221,17 +221,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "AUTH-06"`
 
-### AUTH-07 — Enumeração de usuários pela mensagem de erro — usuário inexistente
+### AUTH-07 — Login de usuário inexistente devolve 401 CREDENCIAIS_INVALIDAS
 
 | Campo | Valor |
 |---|---|
 | ID | AUTH-07 |
-| Título | Enumeração de usuários pela mensagem de erro — usuário inexistente |
+| Título | Login de usuário inexistente devolve 401 CREDENCIAIS_INVALIDAS |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como CRIT-43.1 |
 | Item de teste | `POST /auth/login` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Operação pública pelo contrato: não exige token. |
-| Automação | Não automatizado. Destino previsto: `test/auth.login.test.js` |
+| Automação | Automatizado em `test/auth.login.test.js` |
 
 **Objetivo.** O contrato documenta uma única mensagem para o 401. Se a resposta distinguir usuário inexistente de senha incorreta, um atacante descobre quais contas existem antes de tentar a senha.
 
@@ -245,17 +245,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "AUTH-07"`
 
-### AUTH-08 — Enumeração de usuários pela mensagem de erro — senha incorreta de usuário existente
+### AUTH-08 — Senha errada de usuário existente responde igual a usuário inexistente
 
 | Campo | Valor |
 |---|---|
 | ID | AUTH-08 |
-| Título | Enumeração de usuários pela mensagem de erro — senha incorreta de usuário existente |
+| Título | Senha errada de usuário existente responde igual a usuário inexistente |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como CRIT-43.2 |
 | Item de teste | `POST /auth/login` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Operação pública pelo contrato: não exige token. |
-| Automação | Não automatizado. Destino previsto: `test/auth.login.test.js` |
+| Automação | Automatizado em `test/auth.login.test.js` |
 
 **Objetivo.** O contrato documenta uma única mensagem para o 401. Se a resposta distinguir usuário inexistente de senha incorreta, um atacante descobre quais contas existem antes de tentar a senha.
 
@@ -305,7 +305,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER R — Resposta e contrato · identificado antes como CRIT-48 |
 | Item de teste | `POST /auth/login` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Operação pública pelo contrato: não exige token. |
-| Automação | Não automatizado. Destino previsto: `test/auth.login.test.js` |
+| Automação | Automatizado em `test/auth.login.test.js` |
 
 **Objetivo.** expiraEm é o que o cliente usa para decidir quando renovar. Se divergir do exp real do JWT, o front descarta um token ainda válido ou usa um já vencido.
 
@@ -347,12 +347,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "AUTH-11"`
 
-### AUTH-12 — Exposição da credencial no contrato e no tráfego — senha em texto puro no banco
+### AUTH-12 — Senha gravada em texto puro na tabela de usuários
 
 | Campo | Valor |
 |---|---|
 | ID | AUTH-12 |
-| Título | Exposição da credencial no contrato e no tráfego — senha em texto puro no banco |
+| Título | Senha gravada em texto puro na tabela de usuários |
 | Prioridade | Alta |
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como CRIT-49.2 |
 | Item de teste | `POST /auth/login` |
@@ -375,17 +375,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "AUTH-12"`
 
-### AUTH-13 — Verbos não documentados em cada recurso — GET em /auth/login
+### AUTH-13 — GET em /auth/login devolve 405 e recusa credencial na query
 
 | Campo | Valor |
 |---|---|
 | ID | AUTH-13 |
-| Título | Verbos não documentados em cada recurso — GET em /auth/login |
+| Título | GET em /auth/login devolve 405 e recusa credencial na query |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-01, CRIT-33.7 |
 | Item de teste | `GET /auth/login` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/auth.login.test.js` |
+| Automação | Automatizado em `test/auth.login.test.js` |
 
 **Objetivo.** Nenhuma operação do contrato declara 405. Verificar se verbos ausentes são recusados, em especial os destrutivos e os de escrita.
 
@@ -413,7 +413,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como AUTH-13, CRIT-35.1, CRIT-35.2, CRIT-35.3, CRIT-35.4, CRIT-35.5, CRIT-35.6, CRIT-35.7 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>A requisição é enviada deliberadamente sem token. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** A versão 2.0.0 declara security bearerAuth global, com security vazio apenas em POST /auth/login e GET /health. Este caso verifica se a declaração é efetiva em cada operação, e não só documental.
 
@@ -437,7 +437,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como CRIA-01, CRIT-01 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** Confirmar o caminho feliz do verbo documentado e as três regras que o contrato afirma serem garantidas pelo servidor: status inicial fixo, valorTotal calculado e carimbos de tempo preenchidos.
 
@@ -464,7 +464,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-02, CRIT-02 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** A descrição da operação afirma que qualquer valorTotal enviado é ignorado. Essa é a regra de negócio com maior impacto financeiro de toda a API e precisa de teste dedicado.
 
@@ -481,17 +481,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-03"`
 
-### PEDIDOS-04 — Campos obrigatórios ausentes em pedido e em item — campo cliente ausente
+### PEDIDOS-04 — Criação sem o campo cliente devolve 400 apontando cliente
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-04 |
-| Título | Campos obrigatórios ausentes em pedido e em item — campo cliente ausente |
+| Título | Criação sem o campo cliente devolve 400 apontando cliente |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-03, CRIT-03.1 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `fixtures/casosCamposObrigatorios.json` |
 
 **Objetivo.** Verificar se os required de PedidoInput (cliente, itens) e de ItemPedidoInput (nome, quantidade, precoUnitario) são efetivamente validados e reportados campo a campo.
 
@@ -506,17 +506,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-04"`
 
-### PEDIDOS-05 — Campos obrigatórios ausentes em pedido e em item — campo itens ausente
+### PEDIDOS-05 — Criação sem o array itens devolve 400 apontando itens
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-05 |
-| Título | Campos obrigatórios ausentes em pedido e em item — campo itens ausente |
+| Título | Criação sem o array itens devolve 400 apontando itens |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-04, CRIT-03.2 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `fixtures/casosCamposObrigatorios.json` |
 
 **Objetivo.** Verificar se os required de PedidoInput (cliente, itens) e de ItemPedidoInput (nome, quantidade, precoUnitario) são efetivamente validados e reportados campo a campo.
 
@@ -541,7 +541,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-05, CRIT-03.3, CRIT-03.4, CRIT-03.5 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `fixtures/casosCamposObrigatorios.json` |
 
 **Objetivo.** Verificar se os required de PedidoInput (cliente, itens) e de ItemPedidoInput (nome, quantidade, precoUnitario) são efetivamente validados e reportados campo a campo.
 
@@ -555,17 +555,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-06"`
 
-### PEDIDOS-07 — Valores de borda de quantidade — quantidade no limite mínimo
+### PEDIDOS-07 — Quantidade 1, o mínimo declarado, é aceita na criação
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-07 |
-| Título | Valores de borda de quantidade — quantidade no limite mínimo |
+| Título | Quantidade 1, o mínimo declarado, é aceita na criação |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-06, CRIT-04.1 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** quantidade é integer com minimum 1. Testar o limite exato, o valor logo abaixo, o negativo e o não inteiro.
 
@@ -592,7 +592,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-07, CRIT-04.2, CRIT-04.3, CRIT-04.4 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** quantidade é integer com minimum 1. Testar o limite exato, o valor logo abaixo, o negativo e o não inteiro.
 
@@ -608,17 +608,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-08"`
 
-### PEDIDOS-09 — Valores de borda de quantidade — quantidade extrema
+### PEDIDOS-09 — Quantidade de 999999999 e o efeito no valorTotal calculado
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-09 |
-| Título | Valores de borda de quantidade — quantidade extrema |
+| Título | Quantidade de 999999999 e o efeito no valorTotal calculado |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-08, CRIT-04.5 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** quantidade é integer com minimum 1. Testar o limite exato, o valor logo abaixo, o negativo e o não inteiro.
 
@@ -635,17 +635,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-09"`
 
-### PEDIDOS-10 — Valores de borda de precoUnitario e arredondamento monetário — preço mínimo aceitável
+### PEDIDOS-10 — Preço unitário de um centavo é aceito na criação
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-10 |
-| Título | Valores de borda de precoUnitario e arredondamento monetário — preço mínimo aceitável |
+| Título | Preço unitário de um centavo é aceito na criação |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-09, CRIT-05.1 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** precoUnitario é double com exclusiveMinimum 0, ou seja, zero deve ser rejeitado. O contrato não define regra de arredondamento para mais de duas casas decimais.
 
@@ -672,7 +672,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-10, CRIT-05.2, CRIT-05.3 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** precoUnitario é double com exclusiveMinimum 0, ou seja, zero deve ser rejeitado. O contrato não define regra de arredondamento para mais de duas casas decimais.
 
@@ -698,7 +698,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-11, CRIT-05.4, CRIT-05.5 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** precoUnitario é double com exclusiveMinimum 0, ou seja, zero deve ser rejeitado. O contrato não define regra de arredondamento para mais de duas casas decimais.
 
@@ -714,17 +714,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-12"`
 
-### PEDIDOS-13 — Array de itens vazio e ausência de limite superior — array de itens vazio
+### PEDIDOS-13 — Criação com array de itens vazio devolve 400 por minItems
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-13 |
-| Título | Array de itens vazio e ausência de limite superior — array de itens vazio |
+| Título | Criação com array de itens vazio devolve 400 por minItems |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-12, CRIT-07.1 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** itens declara minItems 1, mas nenhum maxItems. Um pedido com milhares de itens é aceito pelo contrato e pode derrubar a aplicação em uma única chamada.
 
@@ -777,7 +777,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-14, CRIT-09.1, CRIT-09.3, CRIT-09.4 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** Além de valorTotal, o corpo pode tentar definir id, status, criadoEm e o id de cada item. Aceitar qualquer um deles quebra o modelo de estados da cozinha.
 
@@ -793,17 +793,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-15"`
 
-### PEDIDOS-16 — Campos calculados pelo servidor enviados no corpo — status enviado no corpo
+### PEDIDOS-16 — Status enviado na criação é ignorado e o pedido nasce RECEBIDO
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-16 |
-| Título | Campos calculados pelo servidor enviados no corpo — status enviado no corpo |
+| Título | Status enviado na criação é ignorado e o pedido nasce RECEBIDO |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-15, CRIT-09.2 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** Além de valorTotal, o corpo pode tentar definir id, status, criadoEm e o id de cada item. Aceitar qualquer um deles quebra o modelo de estados da cozinha.
 
@@ -830,7 +830,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como CRIA-16, CRIT-10.1, CRIT-10.2, CRIT-10.3 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** Verificar se um payload corrompido é tratado como erro de cliente e não como exceção interna, já que requestBody é required true.
 
@@ -854,7 +854,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como CRIA-17, CRIT-11 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** Duplo clique da atendente ou reenvio por falha de rede é o cenário mais provável de erro operacional nesta API. Não existe chave de idempotência no contrato.
 
@@ -881,7 +881,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-18, CRIT-12.1, CRIT-12.2, CRIT-12.3 |
 | Item de teste | `POST /pedidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.test.js` |
+| Automação | Automatizado em `test/pedidos.test.js` |
 
 **Objetivo.** O tipo declarado é number format double. Somas de valores monetários em ponto flutuante produzem resíduos como 333.29999999999995.
 
@@ -899,12 +899,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-19"`
 
-### PEDIDOS-20 — Acentuação, emoji e conteúdo malicioso em campos de texto — acentuação completa
+### PEDIDOS-20 — Nome com acentuação completa volta idêntico no GET seguinte
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-20 |
-| Título | Acentuação, emoji e conteúdo malicioso em campos de texto — acentuação completa |
+| Título | Nome com acentuação completa volta idêntico no GET seguinte |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-19, CRIT-14.1 |
 | Item de teste | `POST /pedidos` |
@@ -926,12 +926,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-20"`
 
-### PEDIDOS-21 — Acentuação, emoji e conteúdo malicioso em campos de texto — emoji na observação
+### PEDIDOS-21 — Emoji na observação é preservado ou recusado, nunca truncado
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-21 |
-| Título | Acentuação, emoji e conteúdo malicioso em campos de texto — emoji na observação |
+| Título | Emoji na observação é preservado ou recusado, nunca truncado |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CRIA-20, CRIT-14.2 |
 | Item de teste | `POST /pedidos` |
@@ -979,12 +979,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-22"`
 
-### PEDIDOS-23 — Filtro status com valores fora do enum e variações de caixa — status fora do enum
+### PEDIDOS-23 — Filtro status fora do enum devolve 400 STATUS_INVALIDO
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-23 |
-| Título | Filtro status com valores fora do enum e variações de caixa — status fora do enum |
+| Título | Filtro status fora do enum devolve 400 STATUS_INVALIDO |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CONS-01, CRIT-15.1 |
 | Item de teste | `GET /pedidos` |
@@ -1006,12 +1006,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-23"`
 
-### PEDIDOS-24 — Filtro status com valores fora do enum e variações de caixa — status em caixa baixa
+### PEDIDOS-24 — Filtro status em caixa baixa: aceitar ou recusar não está definido
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-24 |
-| Título | Filtro status com valores fora do enum e variações de caixa — status em caixa baixa |
+| Título | Filtro status em caixa baixa: aceitar ou recusar não está definido |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CONS-02, CRIT-15.2 |
 | Item de teste | `GET /pedidos` |
@@ -1033,12 +1033,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-24"`
 
-### PEDIDOS-25 — Filtro status com valores fora do enum e variações de caixa — status com espaço extra
+### PEDIDOS-25 — Filtro status com espaço no fim: não está definido se há trim
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-25 |
-| Título | Filtro status com valores fora do enum e variações de caixa — status com espaço extra |
+| Título | Filtro status com espaço no fim: não está definido se há trim |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CONS-03, CRIT-15.3 |
 | Item de teste | `GET /pedidos` |
@@ -1060,12 +1060,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-25"`
 
-### PEDIDOS-26 — Filtro status com valores fora do enum e variações de caixa — status vazio
+### PEDIDOS-26 — Filtro status presente e sem valor: filtro ausente ou valor inválido?
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-26 |
-| Título | Filtro status com valores fora do enum e variações de caixa — status vazio |
+| Título | Filtro status presente e sem valor: filtro ausente ou valor inválido? |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CONS-04, CRIT-15.4 |
 | Item de teste | `GET /pedidos` |
@@ -1087,12 +1087,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-26"`
 
-### PEDIDOS-27 — Filtro status com valores fora do enum e variações de caixa — status repetido
+### PEDIDOS-27 — Filtro status repetido na query: qual dos valores vale?
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-27 |
-| Título | Filtro status com valores fora do enum e variações de caixa — status repetido |
+| Título | Filtro status repetido na query: qual dos valores vale? |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como CONS-05, CRIT-15.5 |
 | Item de teste | `GET /pedidos` |
@@ -1114,12 +1114,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-27"`
 
-### PEDIDOS-28 — Contrato da listagem e coerência do filtro por status — listagem sem filtro
+### PEDIDOS-28 — Listagem sem filtro devolve array com o schema Pedido completo
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-28 |
-| Título | Contrato da listagem e coerência do filtro por status — listagem sem filtro |
+| Título | Listagem sem filtro devolve array com o schema Pedido completo |
 | Prioridade | Alta |
 | Rastreabilidade | VADER R — Resposta e contrato · identificado antes como CONS-06, CRIT-16.1 |
 | Item de teste | `GET /pedidos` |
@@ -1221,12 +1221,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDOS-31"`
 
-### PEDIDOS-32 — Método não permitido resolvido antes da autenticação — PUT em /pedidos
+### PEDIDOS-32 — PUT em /pedidos sem token devolve 405, e não 401
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDOS-32 |
-| Título | Método não permitido resolvido antes da autenticação — PUT em /pedidos |
+| Título | PUT em /pedidos sem token devolve 405, e não 401 |
 | Prioridade | Alta |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como METO-01, CRIT-60.1 |
 | Item de teste | `PUT /pedidos` |
@@ -1247,12 +1247,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 ## PEDIDO-ID · /pedidos/{id}
 
-### PEDIDO-ID-01 — Busca por id inexistente e por valores de borda do path — pedido inexistente
+### PEDIDO-ID-01 — Busca de pedido inexistente devolve 404 PEDIDO_NAO_ENCONTRADO
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDO-ID-01 |
-| Título | Busca por id inexistente e por valores de borda do path — pedido inexistente |
+| Título | Busca de pedido inexistente devolve 404 PEDIDO_NAO_ENCONTRADO |
 | Prioridade | Alta |
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como CONS-13, CRIT-18.1 |
 | Item de teste | `GET /pedidos/{id}` |
@@ -1360,7 +1360,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como EDIC-02, CRIT-51 |
 | Item de teste | `PATCH /pedidos/{id}` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.id.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** O contrato diz que itens substitui a lista inteira e o valorTotal é recalculado pela mesma regra do POST. É a regra de maior impacto financeiro do endpoint novo.
 
@@ -1377,12 +1377,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDO-ID-05"`
 
-### PEDIDO-ID-06 — Corpo vazio e corpo apenas com campos ignorados — corpo vazio
+### PEDIDO-ID-06 — PATCH com corpo vazio devolve 400 por minProperties
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDO-ID-06 |
-| Título | Corpo vazio e corpo apenas com campos ignorados — corpo vazio |
+| Título | PATCH com corpo vazio devolve 400 por minProperties |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como EDIC-03, CRIT-52.1 |
 | Item de teste | `PATCH /pedidos/{id}` |
@@ -1440,7 +1440,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como EDIC-05, CRIT-53 |
 | Item de teste | `PATCH /pedidos/{id}` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.id.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** Este endpoint é a segunda porta de entrada para status e valorTotal. Se ele os aceitar, contorna a máquina de estados e o cálculo do servidor de uma vez.
 
@@ -1467,7 +1467,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como EDIC-06, CRIT-54.1, CRIT-54.2, CRIT-54.3 |
 | Item de teste | `PATCH /pedidos/{id}` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.id.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** A regra nova diz que só se edita em RECEBIDO ou EM_PREPARO. Depois de PRONTO a comida já foi feita, então alterar itens mudaria o valor de algo já produzido.
 
@@ -1553,12 +1553,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDO-ID-12"`
 
-### PEDIDO-ID-13 — Validações do POST espelhadas no PATCH — itens vazio no PATCH
+### PEDIDO-ID-13 — PATCH com array de itens vazio devolve 400, como no POST
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDO-ID-13 |
-| Título | Validações do POST espelhadas no PATCH — itens vazio no PATCH |
+| Título | PATCH com array de itens vazio devolve 400, como no POST |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como EDIC-10, CRIT-55.7 |
 | Item de teste | `PATCH /pedidos/{id}` |
@@ -1588,7 +1588,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como CANC-01, CRIT-29.1, CRIT-29.2, CRIT-29.3 |
 | Item de teste | `DELETE /pedidos/{id}` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.id.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** O DELETE é semanticamente uma transição para CANCELADO, não uma exclusão. Precisa funcionar a partir dos três status ativos.
 
@@ -1602,17 +1602,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDO-ID-14"`
 
-### PEDIDO-ID-15 — Cancelamento bloqueado em ENTREGUE e cancelamento repetido — cancelamento de pedido ENTREGUE
+### PEDIDO-ID-15 — Cancelamento de pedido ENTREGUE devolve 409 TRANSICAO_INVALIDA
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDO-ID-15 |
-| Título | Cancelamento bloqueado em ENTREGUE e cancelamento repetido — cancelamento de pedido ENTREGUE |
+| Título | Cancelamento de pedido ENTREGUE devolve 409 TRANSICAO_INVALIDA |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como CANC-02, CRIT-30.1 |
 | Item de teste | `DELETE /pedidos/{id}` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.id.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** A operação declara que pedidos ENTREGUE ou já CANCELADO não podem ser cancelados. O segundo caso também cobre idempotência do verbo destrutivo.
 
@@ -1627,17 +1627,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDO-ID-15"`
 
-### PEDIDO-ID-16 — Cancelamento bloqueado em ENTREGUE e cancelamento repetido — cancelamento repetido
+### PEDIDO-ID-16 — Cancelamento repetido devolve 409 na segunda chamada
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDO-ID-16 |
-| Título | Cancelamento bloqueado em ENTREGUE e cancelamento repetido — cancelamento repetido |
+| Título | Cancelamento repetido devolve 409 na segunda chamada |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como CANC-03, CRIT-30.2 |
 | Item de teste | `DELETE /pedidos/{id}` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.id.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** A operação declara que pedidos ENTREGUE ou já CANCELADO não podem ser cancelados. O segundo caso também cobre idempotência do verbo destrutivo.
 
@@ -1679,12 +1679,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDO-ID-17"`
 
-### PEDIDO-ID-18 — Verbos não documentados em cada recurso — PUT em /pedidos/{id}
+### PEDIDO-ID-18 — PUT em /pedidos/{id} devolve 405 com o Allow completo do recurso
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDO-ID-18 |
-| Título | Verbos não documentados em cada recurso — PUT em /pedidos/{id} |
+| Título | PUT em /pedidos/{id} devolve 405 com o Allow completo do recurso |
 | Prioridade | Alta |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-04, CRIT-33.3 |
 | Item de teste | `PUT /pedidos/{id}` |
@@ -1706,12 +1706,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "PEDIDO-ID-18"`
 
-### PEDIDO-ID-19 — Método não permitido resolvido antes da autenticação — PUT em /pedidos/{id}
+### PEDIDO-ID-19 — PUT em /pedidos/{id} sem token devolve 405, e não 401
 
 | Campo | Valor |
 |---|---|
 | ID | PEDIDO-ID-19 |
-| Título | Método não permitido resolvido antes da autenticação — PUT em /pedidos/{id} |
+| Título | PUT em /pedidos/{id} sem token devolve 405, e não 401 |
 | Prioridade | Alta |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como METO-02, CRIT-60.2 |
 | Item de teste | `PUT /pedidos/{id}` |
@@ -1732,17 +1732,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 ## RESUMO · /pedidos/resumo
 
-### RESUMO-01 — Colisão de rota entre /pedidos/resumo e /pedidos/{id} — rota literal do resumo
+### RESUMO-01 — GET /pedidos/resumo devolve ResumoPedidos, e não 404 de pedido
 
 | Campo | Valor |
 |---|---|
 | ID | RESUMO-01 |
-| Título | Colisão de rota entre /pedidos/resumo e /pedidos/{id} — rota literal do resumo |
+| Título | GET /pedidos/resumo devolve ResumoPedidos, e não 404 de pedido |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como CONS-09, CRIT-19.1 |
 | Item de teste | `GET /pedidos/resumo` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.resumo.test.js` |
+| Automação | Automatizado em `test/pedidos.resumo.test.js` |
 
 **Objetivo.** As duas rotas competem pelo mesmo segmento. Se a rota parametrizada for registrada primeiro, resumo é tratado como id e o endpoint de resumo deixa de existir.
 
@@ -1759,17 +1759,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "RESUMO-01"`
 
-### RESUMO-02 — Colisão de rota entre /pedidos/resumo e /pedidos/{id} — resumo com barra final
+### RESUMO-02 — GET /pedidos/resumo com barra final tem comportamento consistente
 
 | Campo | Valor |
 |---|---|
 | ID | RESUMO-02 |
-| Título | Colisão de rota entre /pedidos/resumo e /pedidos/{id} — resumo com barra final |
+| Título | GET /pedidos/resumo com barra final tem comportamento consistente |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como CONS-10, CRIT-19.3 |
 | Item de teste | `GET /pedidos/resumo` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.resumo.test.js` |
+| Automação | Automatizado em `test/pedidos.resumo.test.js` |
 
 **Objetivo.** As duas rotas competem pelo mesmo segmento. Se a rota parametrizada for registrada primeiro, resumo é tratado como id e o endpoint de resumo deixa de existir.
 
@@ -1786,17 +1786,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "RESUMO-02"`
 
-### RESUMO-03 — Coerência do resumo com a listagem e status sem ocorrência — coerência com a listagem filtrada
+### RESUMO-03 — Contagens do resumo batem com a listagem filtrada por status
 
 | Campo | Valor |
 |---|---|
 | ID | RESUMO-03 |
-| Título | Coerência do resumo com a listagem e status sem ocorrência — coerência com a listagem filtrada |
+| Título | Contagens do resumo batem com a listagem filtrada por status |
 | Prioridade | Alta |
 | Rastreabilidade | VADER R — Resposta e contrato · identificado antes como CONS-11, CRIT-20.1 |
 | Item de teste | `GET /pedidos/resumo` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.resumo.test.js` |
+| Automação | Automatizado em `test/pedidos.resumo.test.js` |
 
 **Objetivo.** O resumo é o painel da cozinha. Precisa refletir exatamente a base e ter estrutura estável mesmo quando um status tem zero pedidos.
 
@@ -1813,12 +1813,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "RESUMO-03"`
 
-### RESUMO-04 — Coerência do resumo com a listagem e status sem ocorrência — base sem nenhum pedido
+### RESUMO-04 — Resumo com a base vazia devolve as cinco chaves em zero
 
 | Campo | Valor |
 |---|---|
 | ID | RESUMO-04 |
-| Título | Coerência do resumo com a listagem e status sem ocorrência — base sem nenhum pedido |
+| Título | Resumo com a base vazia devolve as cinco chaves em zero |
 | Prioridade | Alta |
 | Rastreabilidade | VADER R — Resposta e contrato · identificado antes como CONS-12, CRIT-20.2 |
 | Item de teste | `GET /pedidos/resumo` |
@@ -1840,17 +1840,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "RESUMO-04"`
 
-### RESUMO-05 — Verbos não documentados em cada recurso — DELETE em /pedidos/resumo
+### RESUMO-05 — DELETE em /pedidos/resumo devolve 405 com Allow de GET, HEAD e OPTIONS
 
 | Campo | Valor |
 |---|---|
 | ID | RESUMO-05 |
-| Título | Verbos não documentados em cada recurso — DELETE em /pedidos/resumo |
+| Título | DELETE em /pedidos/resumo devolve 405 com Allow de GET, HEAD e OPTIONS |
 | Prioridade | Alta |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-03, CRIT-33.5 |
 | Item de teste | `DELETE /pedidos/resumo` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.resumo.test.js` |
+| Automação | Automatizado em `test/pedidos.resumo.test.js` |
 
 **Objetivo.** Nenhuma operação do contrato declara 405. Verificar se verbos ausentes são recusados, em especial os destrutivos e os de escrita.
 
@@ -1867,17 +1867,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "RESUMO-05"`
 
-### RESUMO-06 — Método não permitido resolvido antes da autenticação — DELETE em /pedidos/resumo
+### RESUMO-06 — DELETE em /pedidos/resumo sem token devolve 405, e não 401
 
 | Campo | Valor |
 |---|---|
 | ID | RESUMO-06 |
-| Título | Método não permitido resolvido antes da autenticação — DELETE em /pedidos/resumo |
+| Título | DELETE em /pedidos/resumo sem token devolve 405, e não 401 |
 | Prioridade | Alta |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como METO-04, CRIT-60.4 |
 | Item de teste | `DELETE /pedidos/resumo` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>A requisição é enviada deliberadamente sem token. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.resumo.test.js` |
+| Automação | Automatizado em `test/pedidos.resumo.test.js` |
 
 **Objetivo.** A 2.1.0 declara que a recusa por método acontece antes da verificação de credencial. Este é o cenário que prova a ordem de montagem dos middlewares: a resposta precisa falar do recurso, não do solicitante. Cobre também a ambiguidade entre /pedidos/resumo e /pedidos/{id}: um 200 aqui indicaria que resumo foi tratado como id e o pedido foi cancelado.
 
@@ -1893,17 +1893,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 ## STATUS · /pedidos/{id}/status
 
-### STATUS-01 — Ação fora do enum, ausente e com variação de caixa — ação fora do enum
+### STATUS-01 — Ação fora do enum devolve 400 e não altera o status do pedido
 
 | Campo | Valor |
 |---|---|
 | ID | STATUS-01 |
-| Título | Ação fora do enum, ausente e com variação de caixa — ação fora do enum |
+| Título | Ação fora do enum devolve 400 e não altera o status do pedido |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como STAT-01, CRIT-21.1 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** AcaoStatusInput exige acao com valores AVANCAR ou RETROCEDER. Verificar a validação antes de qualquer efeito sobre o pedido.
 
@@ -1918,17 +1918,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "STATUS-01"`
 
-### STATUS-02 — Ação fora do enum, ausente e com variação de caixa — ação em caixa baixa
+### STATUS-02 — Ação em caixa baixa: aceitar ou recusar não está definido
 
 | Campo | Valor |
 |---|---|
 | ID | STATUS-02 |
-| Título | Ação fora do enum, ausente e com variação de caixa — ação em caixa baixa |
+| Título | Ação em caixa baixa: aceitar ou recusar não está definido |
 | Prioridade | Alta |
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como STAT-02, CRIT-21.2 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** AcaoStatusInput exige acao com valores AVANCAR ou RETROCEDER. Verificar a validação antes de qualquer efeito sobre o pedido.
 
@@ -1953,7 +1953,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER D — Dados de entrada · identificado antes como STAT-03, CRIT-21.3, CRIT-21.4, CRIT-21.5, CRIT-21.6 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** AcaoStatusInput exige acao com valores AVANCAR ou RETROCEDER. Verificar a validação antes de qualquer efeito sobre o pedido.
 
@@ -1967,17 +1967,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "STATUS-03"`
 
-### STATUS-04 — Fluxo completo de avanço e retrocesso do pedido — avanço completo até ENTREGUE
+### STATUS-04 — Avanço de RECEBIDO até ENTREGUE, uma casa por vez
 
 | Campo | Valor |
 |---|---|
 | ID | STATUS-04 |
-| Título | Fluxo completo de avanço e retrocesso do pedido — avanço completo até ENTREGUE |
+| Título | Avanço de RECEBIDO até ENTREGUE, uma casa por vez |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como STAT-04, CRIT-22.1 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** Percorrer a máquina de estados documentada em ambos os sentidos, confirmando que cada transição é de uma casa por vez e que os carimbos de tempo reagem corretamente.
 
@@ -1992,17 +1992,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "STATUS-04"`
 
-### STATUS-05 — Fluxo completo de avanço e retrocesso do pedido — retrocesso de PRONTO até RECEBIDO
+### STATUS-05 — Retrocesso de PRONTO até RECEBIDO, uma casa por vez
 
 | Campo | Valor |
 |---|---|
 | ID | STATUS-05 |
-| Título | Fluxo completo de avanço e retrocesso do pedido — retrocesso de PRONTO até RECEBIDO |
+| Título | Retrocesso de PRONTO até RECEBIDO, uma casa por vez |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como STAT-05, CRIT-22.2 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** Percorrer a máquina de estados documentada em ambos os sentidos, confirmando que cada transição é de uma casa por vez e que os carimbos de tempo reagem corretamente.
 
@@ -2027,7 +2027,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como STAT-06, CRIT-23.1, CRIT-23.2 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** A descrição afirma que ENTREGUE não avança nem retrocede. O exemplo do 409 cobre apenas o avanço, deixando o retrocesso sem confirmação documental.
 
@@ -2053,7 +2053,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como STAT-07, CRIT-24 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** RECEBIDO é a ponta inicial da cadeia. O contrato descreve o retrocesso de forma genérica e não define o que acontece na borda inferior.
 
@@ -2080,7 +2080,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como STAT-08, CRIT-25.1, CRIT-25.2 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Pendência a resolver antes da execução: Depende do cancelamento validado em CRIT-29 |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** CANCELADO pertence ao enum mas está fora da cadeia linear descrita. O contrato não define se um pedido cancelado pode voltar ao fluxo.
 
@@ -2106,7 +2106,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como STAT-09, CRIT-26, PERF-04 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Pendência a resolver antes da execução: Requer disparo paralelo. Também coberto por PERF-04. Depende do resultado de CRIT-26 |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** Dois terminais podem avançar o mesmo pedido ao mesmo tempo. Sem controle de concorrência, o pedido pode pular estados.
 
@@ -2132,7 +2132,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER R — Resposta e contrato · identificado antes como STAT-10, CRIT-28 |
 | Item de teste | `PATCH /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** A resposta do PATCH devolve o Pedido completo. Nenhum dado além de status e atualizadoEm deveria mudar.
 
@@ -2147,17 +2147,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "STATUS-10"`
 
-### STATUS-11 — Verbos não documentados em cada recurso — POST em /pedidos/{id}/status
+### STATUS-11 — POST em /pedidos/{id}/status devolve 405 com Allow de PATCH e OPTIONS
 
 | Campo | Valor |
 |---|---|
 | ID | STATUS-11 |
-| Título | Verbos não documentados em cada recurso — POST em /pedidos/{id}/status |
+| Título | POST em /pedidos/{id}/status devolve 405 com Allow de PATCH e OPTIONS |
 | Prioridade | Alta |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-05, CRIT-33.4 |
 | Item de teste | `POST /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** Nenhuma operação do contrato declara 405. Verificar se verbos ausentes são recusados, em especial os destrutivos e os de escrita.
 
@@ -2174,17 +2174,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "STATUS-11"`
 
-### STATUS-12 — Método não permitido resolvido antes da autenticação — PUT em /pedidos/{id}/status
+### STATUS-12 — PUT em /pedidos/{id}/status sem token devolve 405 e não muda o status
 
 | Campo | Valor |
 |---|---|
 | ID | STATUS-12 |
-| Título | Método não permitido resolvido antes da autenticação — PUT em /pedidos/{id}/status |
+| Título | PUT em /pedidos/{id}/status sem token devolve 405 e não muda o status |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como METO-03, CRIT-60.3 |
 | Item de teste | `PUT /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>A requisição é enviada deliberadamente sem token. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** A 2.1.0 declara que a recusa por método acontece antes da verificação de credencial. Este é o cenário que prova a ordem de montagem dos middlewares: a resposta precisa falar do recurso, não do solicitante. Aqui o risco é maior: um PUT aceito permitiria definir o status diretamente, contornando a máquina de estados inteira.
 
@@ -2208,7 +2208,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER R — Resposta e contrato · identificado antes como METO-05, CRIT-61.5 |
 | Item de teste | `OTHER /pedidos/{id}/status` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/pedidos.status.test.js` |
+| Automação | Automatizado em `test/pedido.id.test.js` |
 
 **Objetivo.** Rota de um método só. O Allow é a evidência de que nenhum outro caminho de escrita existe para o status.
 
@@ -2224,12 +2224,12 @@ wiki é usada para acompanhar o avanço da suíte.
 
 ## HEALTH · /health
 
-### HEALTH-04 — Verbo não permitido no health check — POST em /health
+### HEALTH-04 — POST em /health devolve 405 igual com e sem token
 
 | Campo | Valor |
 |---|---|
 | ID | HEALTH-04 |
-| Título | Verbo não permitido no health check — POST em /health |
+| Título | POST em /health devolve 405 igual com e sem token |
 | Prioridade | Média |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-06, CRIT-33.6 |
 | Item de teste | `POST /health` |
@@ -2247,18 +2247,18 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a verificação de saúde apenas lê o banco.
 
-**Observação da execução.** Execução de 2026-08-07: 2 execuções, todas verdes.
+**Observação da execução.** Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando POST e /health, idêntico nas duas. Confirma que o 405 é resolvido antes da camada de autenticação.
 
 **Lacuna de contrato.** Resolvida na 2.1.0: 405 passou a ser declarado em todas as operações, com o componente MetodoNaoPermitido e o header Allow documentado.
 
 **Execução.** `npx mocha --grep "HEALTH-04"`
 
-### HEALTH-05 — Verbo não permitido no health check — PATCH em /health
+### HEALTH-05 — PATCH em /health devolve 405 igual com e sem token
 
 | Campo | Valor |
 |---|---|
 | ID | HEALTH-05 |
-| Título | Verbo não permitido no health check — PATCH em /health |
+| Título | PATCH em /health devolve 405 igual com e sem token |
 | Prioridade | Média |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-07, CRIT-33.8 |
 | Item de teste | `PATCH /health` |
@@ -2276,18 +2276,18 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a verificação de saúde apenas lê o banco.
 
-**Observação da execução.** Execução de 2026-08-07: 2 execuções, todas verdes.
+**Observação da execução.** Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando PATCH e /health, idêntico nas duas.
 
 **Lacuna de contrato.** Resolvida na 2.1.0: 405 passou a ser declarado em todas as operações, com o componente MetodoNaoPermitido e o header Allow documentado.
 
 **Execução.** `npx mocha --grep "HEALTH-05"`
 
-### HEALTH-06 — Verbo não permitido no health check — PUT em /health
+### HEALTH-06 — PUT em /health devolve 405 igual com e sem token
 
 | Campo | Valor |
 |---|---|
 | ID | HEALTH-06 |
-| Título | Verbo não permitido no health check — PUT em /health |
+| Título | PUT em /health devolve 405 igual com e sem token |
 | Prioridade | Média |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-08, CRIT-33.9 |
 | Item de teste | `PUT /health` |
@@ -2305,18 +2305,18 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a verificação de saúde apenas lê o banco.
 
-**Observação da execução.** Execução de 2026-08-07: 2 execuções, todas verdes.
+**Observação da execução.** Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando PUT e /health, idêntico nas duas.
 
 **Lacuna de contrato.** Resolvida na 2.1.0: 405 passou a ser declarado em todas as operações, com o componente MetodoNaoPermitido e o header Allow documentado.
 
 **Execução.** `npx mocha --grep "HEALTH-06"`
 
-### HEALTH-07 — Verbo não permitido no health check — DELETE em /health
+### HEALTH-07 — DELETE em /health devolve 405 igual com e sem token
 
 | Campo | Valor |
 |---|---|
 | ID | HEALTH-07 |
-| Título | Verbo não permitido no health check — DELETE em /health |
+| Título | DELETE em /health devolve 405 igual com e sem token |
 | Prioridade | Média |
 | Rastreabilidade | VADER V — Verbo HTTP · identificado antes como SIST-09, CRIT-33.10 |
 | Item de teste | `DELETE /health` |
@@ -2334,7 +2334,7 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a verificação de saúde apenas lê o banco.
 
-**Observação da execução.** Execução de 2026-08-07: 2 execuções, todas verdes.
+**Observação da execução.** Passou nas duas execuções, sem token e com token inválido. Obtido: 405 com o corpo de METODO_NAO_PERMITIDO citando DELETE e /health, idêntico nas duas.
 
 **Lacuna de contrato.** Resolvida na 2.1.0: 405 passou a ser declarado em todas as operações, com o componente MetodoNaoPermitido e o header Allow documentado.
 
@@ -2363,7 +2363,7 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a verificação de saúde apenas lê o banco.
 
-**Observação da execução.** Execução de 2026-08-07: 1 execução, todas verdes.
+**Observação da execução.** Passou. Obtido: 200 com status 'ok', sem enviar header Authorization. Confirma que o health check permanece público, como o contrato declara com security vazio.
 
 **Lacuna de contrato.** Resolvida na 2.0.0: HealthResponse ganhou enum, required e o array dependencias, e o 503 passou a ser documentado.
 
@@ -2392,18 +2392,18 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a verificação de saúde apenas lê o banco.
 
-**Observação da execução.** Execução do CI de 2026-08-07: passou no relatório banco-indisponivel, que roda o caso isolado depois de um docker stop no contêiner do MySQL. No relatório suite ele é excluído pelo --grep --invert, porque com o banco no ar a API responde 200 e o caso falharia por falta da condição que ele testa. Ressalva de precisão: o CI produz banco fora do ar, que recusa a conexão na hora, e não banco lento, que estoura o tempo limite de 2 segundos. As duas condições dão 503, mas o título do teste descreve a segunda.
+**Observação da execução.** Passou no relatório banco-indisponivel, que roda o caso isolado depois de um docker stop no contêiner do MySQL. Obtido: 503 com status 'indisponivel'. No relatório suite ele é excluído pelo --grep --invert, porque com o banco no ar a API responde 200 e o caso falharia por falta da condição que testa. Ressalva de precisão: o CI produz banco fora do ar, que recusa a conexão na hora, e não banco lento, que estouraria o tempo limite de 2 segundos. As duas condições dão 503, mas o título do teste descreve a segunda.
 
 **Lacuna de contrato.** Resolvida na 2.0.0: HealthResponse ganhou enum, required e o array dependencias, e o 503 passou a ser documentado. Permanece em aberto qual dependência falhou e por quê, já que o contrato não padroniza o conteúdo de detalhe.
 
 **Execução.** `npx mocha --grep "HEALTH-02"`
 
-### HEALTH-03 — Endpoints públicos continuam acessíveis sem token — health ignora token inválido
+### HEALTH-03 — Health check ignora token inválido e responde pelo estado do banco
 
 | Campo | Valor |
 |---|---|
 | ID | HEALTH-03 |
-| Título | Endpoints públicos continuam acessíveis sem token — health ignora token inválido |
+| Título | Health check ignora token inválido e responde pelo estado do banco |
 | Prioridade | Média |
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como SIST-12, CRIT-47.4 |
 | Item de teste | `GET /health` |
@@ -2421,7 +2421,7 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Pós-Condições.** Nenhuma alteração de estado: a verificação de saúde apenas lê o banco.
 
-**Observação da execução.** Execução de 2026-08-07: 1 execução, todas verdes.
+**Observação da execução.** Passou. Obtido: 200 com status 'ok' mesmo enviando Authorization: Bearer token.invalido.aqui. O token é ignorado na rota pública, que é o comportamento correto.
 
 **Execução.** `npx mocha --grep "HEALTH-03"`
 
@@ -2437,7 +2437,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como AUTH-14, CRIT-44.1, CRIT-44.3, CRIT-44.4, CRIT-44.5 |
 | Item de teste | `OTHER Todos os endpoints protegidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/geral.test.js` |
+| Automação | Automatizado em `test/geral.test.js` |
 
 **Objetivo.** Complementa o CRIT-35. Não basta exigir o header, é preciso validar assinatura e formato, senão qualquer texto vira credencial.
 
@@ -2451,17 +2451,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "GERAL-01"`
 
-### GERAL-02 — Token malformado, adulterado e com esquema errado — assinatura adulterada
+### GERAL-02 — Token com assinatura adulterada é recusado com 401
 
 | Campo | Valor |
 |---|---|
 | ID | GERAL-02 |
-| Título | Token malformado, adulterado e com esquema errado — assinatura adulterada |
+| Título | Token com assinatura adulterada é recusado com 401 |
 | Prioridade | Crítica |
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como AUTH-15, CRIT-44.2 |
 | Item de teste | `OTHER Todos os endpoints protegidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/geral.test.js` |
+| Automação | Automatizado em `test/geral.test.js` |
 
 **Objetivo.** Complementa o CRIT-35. Não basta exigir o header, é preciso validar assinatura e formato, senão qualquer texto vira credencial.
 
@@ -2486,7 +2486,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER A — Autenticação e autorização · identificado antes como AUTH-16, CRIT-45 |
 | Item de teste | `OTHER Todos os endpoints protegidos` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Pendência a resolver antes da execução: Requer gerar token vencido com o JWT_SECRET do ambiente, ou aguardar 1 hora |
-| Automação | Não automatizado. Destino previsto: `test/geral.test.js` |
+| Automação | Automatizado em `test/geral.test.js` |
 
 **Objetivo.** O contrato promete validade de 1 hora. Verificar se a expiração é efetivamente checada, e não apenas anunciada no expiraEm.
 
@@ -2502,17 +2502,17 @@ wiki é usada para acompanhar o avanço da suíte.
 
 **Execução.** `npx mocha --grep "GERAL-03"`
 
-### GERAL-04 — Exposição de dados e ausência de proteção em trânsito — mensagens de erro sem vazamento
+### GERAL-04 — Corpos de erro 4xx sem stack trace, caminho de arquivo ou nome de tabela
 
 | Campo | Valor |
 |---|---|
 | ID | GERAL-04 |
-| Título | Exposição de dados e ausência de proteção em trânsito — mensagens de erro sem vazamento |
+| Título | Corpos de erro 4xx sem stack trace, caminho de arquivo ou nome de tabela |
 | Prioridade | Alta |
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como SIST-13, CRIT-36.1 |
 | Item de teste | `OTHER Todos os endpoints` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`.<br>Existe um token válido, obtido em `POST /auth/login`. |
-| Automação | Não automatizado. Destino previsto: `test/geral.test.js` |
+| Automação | Automatizado em `test/geral.test.js` |
 
 **Objetivo.** O único servidor declarado é http em localhost. O nome do cliente é dado pessoal e as mensagens de erro não devem revelar detalhes internos.
 
@@ -2569,7 +2569,7 @@ wiki é usada para acompanhar o avanço da suíte.
 | Rastreabilidade | VADER E — Erros e exceções · identificado antes como SIST-15, CRIT-63.1 |
 | Item de teste | `GET Todos os endpoints` |
 | Pré-Condições | A API de Pedidos está no ar no endereço configurado em `BASE_URL`. |
-| Automação | Não automatizado. Destino previsto: `test/geral.test.js` |
+| Automação | Automatizado em `test/geral.test.js` |
 
 **Objetivo.** A 2.1.0 move o tratador de rota inexistente para antes da autenticação. Antes, uma rota errada sem token respondia 401, informando sobre credencial quando a pergunta era sobre o recurso.
 

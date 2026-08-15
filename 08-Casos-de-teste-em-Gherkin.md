@@ -37,7 +37,7 @@ Funcionalidade: AUTH · /auth/login
     E com os dados "{ 'senha': '1234' } | { 'usuario': 'pamela' }"
     Então recebo 400 com codigo VALIDACAO e detalhes apontando o campo que faltou, em cada uma das duas requisições
 
-  @AUTH-03 @VADER-D @severidade-alta @nao-automatizado
+  @AUTH-03 @VADER-D @severidade-alta @automatizado
   Cenário: AUTH-03 — Campo obrigatório vazio no login
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
@@ -47,7 +47,7 @@ Funcionalidade: AUTH · /auth/login
     E nunca 401, porque o problema é o formato e não a credencial
 
   @AUTH-04 @VADER-D @severidade-alta @automatizado @falhou
-  Cenário: AUTH-04 — Campos de login ausentes, vazios e com tipo incorreto — usuario com tipo incorreto
+  Cenário: AUTH-04 — Login com usuario numérico devolve 400 VALIDACAO
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
     Quando enviar o login com usuario numérico
@@ -56,15 +56,15 @@ Funcionalidade: AUTH · /auth/login
     E loginInput declara usuario como string
 
   @AUTH-05 @VADER-D @severidade-alta @automatizado @falhou
-  Cenário: AUTH-05 — Campos de login ausentes, vazios e com tipo incorreto — corpo vazio
+  Cenário: AUTH-05 — Login com corpo vazio aponta usuario e senha como obrigatórios
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
     Quando enviar o login com corpo vazio
     E com os dados "{}"
     Então recebo 400 com codigo VALIDACAO e detalhes citando os dois campos obrigatórios
 
-  @AUTH-06 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: AUTH-06 — Campos de login ausentes, vazios e com tipo incorreto — senha sem limite de tamanho
+  @AUTH-06 @VADER-D @severidade-alta @automatizado
+  Cenário: AUTH-06 — Senha de 100 mil caracteres é processada por falta de maxLength
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
     Quando enviar o login com uma senha muito longa e medir o tempo de resposta
@@ -72,8 +72,8 @@ Funcionalidade: AUTH · /auth/login
     Então definir e aplicar um maxLength
     E processar a senha inteira é vetor de esgotamento de recurso
 
-  @AUTH-07 @VADER-A @severidade-critica @nao-automatizado
-  Cenário: AUTH-07 — Enumeração de usuários pela mensagem de erro — usuário inexistente
+  @AUTH-07 @VADER-A @severidade-critica @automatizado
+  Cenário: AUTH-07 — Login de usuário inexistente devolve 401 CREDENCIAIS_INVALIDAS
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
     Quando tentar o login com um usuário que não existe no banco e registrar corpo e tempo
@@ -81,8 +81,8 @@ Funcionalidade: AUTH · /auth/login
     Então recebo 401 com codigo CREDENCIAIS_INVALIDAS
     E guardar corpo e tempo de resposta para comparar com a variação seguinte
 
-  @AUTH-08 @VADER-A @severidade-critica @nao-automatizado
-  Cenário: AUTH-08 — Enumeração de usuários pela mensagem de erro — senha incorreta de usuário existente
+  @AUTH-08 @VADER-A @severidade-critica @automatizado
+  Cenário: AUTH-08 — Senha errada de usuário existente responde igual a usuário inexistente
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
     Quando tentar o login com o usuário real e senha errada, e comparar com o resultado da variação anterior
@@ -101,7 +101,7 @@ Funcionalidade: AUTH · /auth/login
     E uma sequência ilimitada de 401 confirma a exposição
     E registrar também o custo por requisição observado sob carga
 
-  @AUTH-10 @VADER-R @severidade-alta @nao-automatizado
+  @AUTH-10 @VADER-R @severidade-alta @automatizado
   Cenário: AUTH-10 — Coerência entre expiraEm e o claim exp do token
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
@@ -120,7 +120,7 @@ Funcionalidade: AUTH · /auth/login
     E o contrato é documentação pública, não deve carregar a senha real, e o token de exemplo dispara detector de segredo a cada importação
 
   @AUTH-12 @VADER-A @severidade-alta @nao-automatizado
-  Cenário: AUTH-12 — Exposição da credencial no contrato e no tráfego — senha em texto puro no banco
+  Cenário: AUTH-12 — Senha gravada em texto puro na tabela de usuários
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
     E que a pendência "Depende de decisão do projeto. Hoje é risco aceito de forma consciente" está resolvida
@@ -128,8 +128,8 @@ Funcionalidade: AUTH · /auth/login
     E com os dados "registro do usuario pamela na tabela de usuários"
     Então registrar como risco conhecido, com plano de correção por hash bcrypt
 
-  @AUTH-13 @VADER-V @severidade-critica @nao-automatizado
-  Cenário: AUTH-13 — Verbos não documentados em cada recurso — GET em /auth/login
+  @AUTH-13 @VADER-V @severidade-critica @automatizado
+  Cenário: AUTH-13 — GET em /auth/login devolve 405 e recusa credencial na query
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando enviar GET no login com as credenciais na query
     E com os dados "GET /auth/login?usuario=pamela&senha=1234"
@@ -142,7 +142,7 @@ Funcionalidade: AUTH · /auth/login
 ```gherkin
 Funcionalidade: PEDIDOS · /pedidos
 
-  @PEDIDOS-01 @VADER-A @severidade-critica @nao-automatizado
+  @PEDIDOS-01 @VADER-A @severidade-critica @automatizado
   Cenário: PEDIDOS-01 — Endpoints protegidos recusam requisição sem token
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
@@ -151,7 +151,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 401 com codigo NAO_AUTENTICADO nas sete operações
     E qualquer 200 significa endpoint que escapou do middleware, e é falha de severidade máxima
 
-  @PEDIDOS-02 @VADER-V @severidade-alta @nao-automatizado
+  @PEDIDOS-02 @VADER-V @severidade-alta @automatizado
   Cenário: PEDIDOS-02 — Criação válida com múltiplos itens nasce em RECEBIDO
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -159,7 +159,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E com os dados "cliente Maria Souza, Bowl de quinoa 2 x 28.90, Suco verde 1 x 12.50"
     Então recebo 201 com id gerado, status RECEBIDO, valorTotal 70.30, itens com id próprio, criadoEm igual a atualizadoEm em ISO 8601
 
-  @PEDIDOS-03 @VADER-D @severidade-critica @nao-automatizado
+  @PEDIDOS-03 @VADER-D @severidade-critica @automatizado
   Cenário: PEDIDOS-03 — valorTotal enviado no corpo precisa ser ignorado pelo servidor
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -168,31 +168,31 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 201 com valorTotal 70.30, recalculado
     E refletir 0.01 significa permitir que o cliente defina o próprio preço
 
-  @PEDIDOS-04 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-04 — Campos obrigatórios ausentes em pedido e em item — campo cliente ausente
+  @PEDIDOS-04 @VADER-D @severidade-alta @automatizado
+  Cenário: PEDIDOS-04 — Criação sem o campo cliente devolve 400 apontando cliente
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar pedido omitindo o cliente
     E com os dados "payload válido sem a propriedade cliente"
     Então recebo 400 com codigo VALIDACAO e detalhes com campo "cliente"
 
-  @PEDIDOS-05 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-05 — Campos obrigatórios ausentes em pedido e em item — campo itens ausente
+  @PEDIDOS-05 @VADER-D @severidade-alta @automatizado
+  Cenário: PEDIDOS-05 — Criação sem o array itens devolve 400 apontando itens
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar pedido omitindo o array de itens
     E com os dados "payload válido sem a propriedade itens"
     Então recebo 400 com codigo VALIDACAO e detalhes com campo "itens"
 
-  @PEDIDOS-06 @VADER-D @severidade-alta @nao-automatizado
+  @PEDIDOS-06 @VADER-D @severidade-alta @automatizado
   Cenário: PEDIDOS-06 — Campo obrigatório ausente no item do pedido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando enviar três criações, omitindo um campo obrigatório do item por vez
     E com os dados "itens[0] sem nome | sem quantidade | sem precoUnitario"
     Então recebo 400 com codigo VALIDACAO em cada uma, com detalhes no formato itens[0].campo mostrado no exemplo do contrato
 
-  @PEDIDOS-07 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-07 — Valores de borda de quantidade — quantidade no limite mínimo
+  @PEDIDOS-07 @VADER-D @severidade-alta @automatizado
+  Cenário: PEDIDOS-07 — Quantidade 1, o mínimo declarado, é aceita na criação
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar pedido com quantidade 1
@@ -200,7 +200,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 201
     E é o valor exato do minimum declarado e precisa ser aceito
 
-  @PEDIDOS-08 @VADER-D @severidade-alta @nao-automatizado
+  @PEDIDOS-08 @VADER-D @severidade-alta @automatizado
   Cenário: PEDIDOS-08 — Quantidade fora do domínio válido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando criar três pedidos variando apenas a quantidade do item
@@ -208,8 +208,8 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 400 com codigo VALIDACAO nas três
     E o schema declara integer com minimum 1, e meia unidade não existe no balcão
 
-  @PEDIDOS-09 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-09 — Valores de borda de quantidade — quantidade extrema
+  @PEDIDOS-09 @VADER-D @severidade-alta @automatizado
+  Cenário: PEDIDOS-09 — Quantidade de 999999999 e o efeito no valorTotal calculado
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar pedido com quantidade muito alta e conferir o valorTotal calculado
@@ -217,8 +217,8 @@ Funcionalidade: PEDIDOS · /pedidos
     Então definir um teto e aplicá-lo
     E observar se o valorTotal sofre estouro ou perde precisão
 
-  @PEDIDOS-10 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-10 — Valores de borda de precoUnitario e arredondamento monetário — preço mínimo aceitável
+  @PEDIDOS-10 @VADER-D @severidade-alta @automatizado
+  Cenário: PEDIDOS-10 — Preço unitário de um centavo é aceito na criação
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar pedido com preço de um centavo
@@ -226,7 +226,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 201
     E está acima do exclusiveMinimum e deve ser aceito
 
-  @PEDIDOS-11 @VADER-D @severidade-alta @nao-automatizado
+  @PEDIDOS-11 @VADER-D @severidade-alta @automatizado
   Cenário: PEDIDOS-11 — Preço unitário fora do domínio válido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando criar dois pedidos, um com preço zero e outro com preço negativo
@@ -234,7 +234,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 400 nas duas
     E exclusiveMinimum 0 significa que zero é recusado, e não aceito
 
-  @PEDIDOS-12 @VADER-D @severidade-alta @nao-automatizado
+  @PEDIDOS-12 @VADER-D @severidade-alta @automatizado
   Cenário: PEDIDOS-12 — Arredondamento monetário acima de duas casas decimais
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando criar pedidos com preços de três casas e conferir o total calculado
@@ -242,8 +242,8 @@ Funcionalidade: PEDIDOS · /pedidos
     Então registrar e documentar a regra real de arredondamento observada no valorTotal
     E um pedido de valor zero após arredondamento é venda sem receita
 
-  @PEDIDOS-13 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-13 — Array de itens vazio e ausência de limite superior — array de itens vazio
+  @PEDIDOS-13 @VADER-D @severidade-alta @automatizado
+  Cenário: PEDIDOS-13 — Criação com array de itens vazio devolve 400 por minItems
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar pedido sem nenhum item na lista
@@ -260,7 +260,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então definir e aplicar um teto, devolvendo 400 ou 413 acima dele
     E degradação controlada, sem timeout sem resposta, sem 500 e sem queda do processo
 
-  @PEDIDOS-15 @VADER-D @severidade-critica @nao-automatizado
+  @PEDIDOS-15 @VADER-D @severidade-critica @automatizado
   Cenário: PEDIDOS-15 — Campos gerados pelo servidor enviados no corpo da criação
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando criar pedido tentando definir id, criadoEm e o id do item, e conferir o recurso criado
@@ -268,8 +268,8 @@ Funcionalidade: PEDIDOS · /pedidos
     Então campos ignorados
     E o id do pedido, o id de cada item e o carimbo de criação são do servidor, senão o histórico da cozinha vira ficção
 
-  @PEDIDOS-16 @VADER-D @severidade-critica @nao-automatizado
-  Cenário: PEDIDOS-16 — Campos calculados pelo servidor enviados no corpo — status enviado no corpo
+  @PEDIDOS-16 @VADER-D @severidade-critica @automatizado
+  Cenário: PEDIDOS-16 — Status enviado na criação é ignorado e o pedido nasce RECEBIDO
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar pedido tentando definir o status inicial
@@ -277,7 +277,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então campo ignorado e pedido nascendo RECEBIDO
     E refletir ENTREGUE pularia todo o preparo
 
-  @PEDIDOS-17 @VADER-E @severidade-alta @nao-automatizado
+  @PEDIDOS-17 @VADER-E @severidade-alta @automatizado
   Cenário: PEDIDOS-17 — Corpo malformado, ausente e nulo na criação
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando enviar três criações com corpo corrompido, ausente e literal null
@@ -285,7 +285,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 400 com o schema ErroResponse nas três
     E nunca 500 nem stack trace, já que requestBody é declarado required true
 
-  @PEDIDOS-18 @VADER-E @severidade-alta @nao-automatizado
+  @PEDIDOS-18 @VADER-E @severidade-alta @automatizado
   Cenário: PEDIDOS-18 — Idempotência na criação do pedido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -294,7 +294,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então documentar o comportamento real
     E dois pedidos idênticos criados significa cobrança e preparo em duplicidade na cozinha
 
-  @PEDIDOS-19 @VADER-D @severidade-alta @nao-automatizado
+  @PEDIDOS-19 @VADER-D @severidade-alta @automatizado
   Cenário: PEDIDOS-19 — Precisão do valorTotal em ponto flutuante
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando criar os três pedidos e comparar cada total com o valor esperado em duas casas
@@ -303,7 +303,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E qualquer casa decimal extra denuncia resíduo binário em valor monetário
 
   @PEDIDOS-20 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-20 — Acentuação, emoji e conteúdo malicioso em campos de texto — acentuação completa
+  Cenário: PEDIDOS-20 — Nome com acentuação completa volta idêntico no GET seguinte
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar o pedido, recuperar por GET e comparar o texto devolvido
@@ -311,7 +311,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 201 e, no GET seguinte, o nome idêntico byte a byte, em UTF-8
 
   @PEDIDOS-21 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-21 — Acentuação, emoji e conteúdo malicioso em campos de texto — emoji na observação
+  Cenário: PEDIDOS-21 — Emoji na observação é preservado ou recusado, nunca truncado
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar o pedido com emoji e conferir o retorno
@@ -328,7 +328,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E a tela da cozinha não pode executar script, um 500 indica concatenação de query, e voltar 49 indica avaliação de template no servidor
 
   @PEDIDOS-23 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-23 — Filtro status com valores fora do enum e variações de caixa — status fora do enum
+  Cenário: PEDIDOS-23 — Filtro status fora do enum devolve 400 STATUS_INVALIDO
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando listar pedidos filtrando por um status inexistente
@@ -336,7 +336,7 @@ Funcionalidade: PEDIDOS · /pedidos
     Então recebo 400 com codigo STATUS_INVALIDO e a mensagem citando o valor recebido
 
   @PEDIDOS-24 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-24 — Filtro status com valores fora do enum e variações de caixa — status em caixa baixa
+  Cenário: PEDIDOS-24 — Filtro status em caixa baixa: aceitar ou recusar não está definido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando listar pedidos com o status em minúsculas
@@ -345,7 +345,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E registrar o comportamento real
 
   @PEDIDOS-25 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-25 — Filtro status com valores fora do enum e variações de caixa — status com espaço extra
+  Cenário: PEDIDOS-25 — Filtro status com espaço no fim: não está definido se há trim
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando listar pedidos com espaço no fim do valor
@@ -354,7 +354,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E um 400 aqui frustraria integração que monta a query com espaço
 
   @PEDIDOS-26 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-26 — Filtro status com valores fora do enum e variações de caixa — status vazio
+  Cenário: PEDIDOS-26 — Filtro status presente e sem valor: filtro ausente ou valor inválido?
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando listar pedidos com o parâmetro presente e sem valor
@@ -363,7 +363,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E registrar o comportamento real
 
   @PEDIDOS-27 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-27 — Filtro status com valores fora do enum e variações de caixa — status repetido
+  Cenário: PEDIDOS-27 — Filtro status repetido na query: qual dos valores vale?
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando listar pedidos repetindo o parâmetro status
@@ -372,7 +372,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E sem definição, integrações divergem
 
   @PEDIDOS-28 @VADER-R @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-28 — Contrato da listagem e coerência do filtro por status — listagem sem filtro
+  Cenário: PEDIDOS-28 — Listagem sem filtro devolve array com o schema Pedido completo
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     E que a pendência "Depende da massa criada em CRIT-22 e CRIT-29" está resolvida
@@ -407,7 +407,7 @@ Funcionalidade: PEDIDOS · /pedidos
     E um 200 no DELETE poderia apagar a coleção inteira
 
   @PEDIDOS-32 @VADER-V @severidade-alta @nao-automatizado
-  Cenário: PEDIDOS-32 — Método não permitido resolvido antes da autenticação — PUT em /pedidos
+  Cenário: PEDIDOS-32 — PUT em /pedidos sem token devolve 405, e não 401
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar PUT em /pedidos sem nenhum header Authorization
@@ -422,7 +422,7 @@ Funcionalidade: PEDIDOS · /pedidos
 Funcionalidade: PEDIDO-ID · /pedidos/{id}
 
   @PEDIDO-ID-01 @VADER-E @severidade-alta @nao-automatizado
-  Cenário: PEDIDO-ID-01 — Busca por id inexistente e por valores de borda do path — pedido inexistente
+  Cenário: PEDIDO-ID-01 — Busca de pedido inexistente devolve 404 PEDIDO_NAO_ENCONTRADO
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando buscar um pedido que não existe
@@ -454,7 +454,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então recebo 200 com o campo alterado e todos os demais preservados
     E atualizadoEm renovado, criadoEm, status, valorTotal e itens intactos
 
-  @PEDIDO-ID-05 @VADER-D @severidade-critica @nao-automatizado
+  @PEDIDO-ID-05 @VADER-D @severidade-critica @automatizado
   Cenário: PEDIDO-ID-05 — Substituição de itens recalcula o valorTotal no servidor
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -463,7 +463,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então recebo 200 com valorTotal 45.00 e a lista antiga completamente descartada, sem itens remanescentes nem soma acumulada
 
   @PEDIDO-ID-06 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDO-ID-06 — Corpo vazio e corpo apenas com campos ignorados — corpo vazio
+  Cenário: PEDIDO-ID-06 — PATCH com corpo vazio devolve 400 por minProperties
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando editar um pedido enviando corpo vazio
@@ -479,7 +479,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então definir e padronizar: 400 por não haver campo alterável, ou 200 sem alteração alguma
     E minProperties 1 é satisfeito por campos que serão descartados, então o contrato aceita um corpo que na prática é vazio
 
-  @PEDIDO-ID-08 @VADER-D @severidade-critica @nao-automatizado
+  @PEDIDO-ID-08 @VADER-D @severidade-critica @automatizado
   Cenário: PEDIDO-ID-08 — Campos de servidor não podem escapar pelo endpoint de edição
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -488,7 +488,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então cliente alterado e todo o resto intacto: status segue RECEBIDO, valorTotal segue calculado e o id não muda
     E refletir qualquer um deles é falha de severidade máxima
 
-  @PEDIDO-ID-09 @VADER-E @severidade-critica @nao-automatizado
+  @PEDIDO-ID-09 @VADER-E @severidade-critica @automatizado
   Cenário: PEDIDO-ID-09 — Edição bloqueada nos status não permitidos
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando levar pedidos a cada um dos três status bloqueados e tentar editar
@@ -517,7 +517,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então recebo 400, idêntico ao POST
 
   @PEDIDO-ID-13 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: PEDIDO-ID-13 — Validações do POST espelhadas no PATCH — itens vazio no PATCH
+  Cenário: PEDIDO-ID-13 — PATCH com array de itens vazio devolve 400, como no POST
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando editar enviando lista de itens vazia
@@ -525,7 +525,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então recebo 400
     E o PatchPedidoInput também declara minItems 1
 
-  @PEDIDO-ID-14 @VADER-V @severidade-critica @nao-automatizado
+  @PEDIDO-ID-14 @VADER-V @severidade-critica @automatizado
   Cenário: PEDIDO-ID-14 — Cancelamento a partir de cada status ativo
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando cancelar três pedidos, um em cada status ativo
@@ -533,8 +533,8 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então recebo 200 nos três, com status CANCELADO e atualizadoEm renovado
     E em PRONTO a comida já foi feita, então vale observar se há registro do desperdício
 
-  @PEDIDO-ID-15 @VADER-E @severidade-critica @nao-automatizado
-  Cenário: PEDIDO-ID-15 — Cancelamento bloqueado em ENTREGUE e cancelamento repetido — cancelamento de pedido ENTREGUE
+  @PEDIDO-ID-15 @VADER-E @severidade-critica @automatizado
+  Cenário: PEDIDO-ID-15 — Cancelamento de pedido ENTREGUE devolve 409 TRANSICAO_INVALIDA
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando levar um pedido até ENTREGUE e tentar cancelar
@@ -542,8 +542,8 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     Então recebo 409 com codigo TRANSICAO_INVALIDA
     E é o caso exemplificado no contrato
 
-  @PEDIDO-ID-16 @VADER-E @severidade-critica @nao-automatizado
-  Cenário: PEDIDO-ID-16 — Cancelamento bloqueado em ENTREGUE e cancelamento repetido — cancelamento repetido
+  @PEDIDO-ID-16 @VADER-E @severidade-critica @automatizado
+  Cenário: PEDIDO-ID-16 — Cancelamento repetido devolve 409 na segunda chamada
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando cancelar um pedido e repetir o DELETE
@@ -561,7 +561,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     E valorTotal e itens preservados
 
   @PEDIDO-ID-18 @VADER-V @severidade-alta @nao-automatizado
-  Cenário: PEDIDO-ID-18 — Verbos não documentados em cada recurso — PUT em /pedidos/{id}
+  Cenário: PEDIDO-ID-18 — PUT em /pedidos/{id} devolve 405 com o Allow completo do recurso
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando enviar PUT no recurso individual
@@ -570,7 +570,7 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
     E a substituição total contornaria as regras do PATCH
 
   @PEDIDO-ID-19 @VADER-V @severidade-alta @nao-automatizado
-  Cenário: PEDIDO-ID-19 — Método não permitido resolvido antes da autenticação — PUT em /pedidos/{id}
+  Cenário: PEDIDO-ID-19 — PUT em /pedidos/{id} sem token devolve 405, e não 401
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar PUT em /pedidos/1 sem nenhum header Authorization
@@ -584,8 +584,8 @@ Funcionalidade: PEDIDO-ID · /pedidos/{id}
 ```gherkin
 Funcionalidade: RESUMO · /pedidos/resumo
 
-  @RESUMO-01 @VADER-E @severidade-critica @nao-automatizado
-  Cenário: RESUMO-01 — Colisão de rota entre /pedidos/resumo e /pedidos/{id} — rota literal do resumo
+  @RESUMO-01 @VADER-E @severidade-critica @automatizado
+  Cenário: RESUMO-01 — GET /pedidos/resumo devolve ResumoPedidos, e não 404 de pedido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando consultar o resumo e comparar o corpo com o schema ResumoPedidos
@@ -593,8 +593,8 @@ Funcionalidade: RESUMO · /pedidos/resumo
     Então recebo 200 com o objeto ResumoPedidos
     E um 404 PEDIDO_NAO_ENCONTRADO revela que a rota parametrizada capturou o segmento
 
-  @RESUMO-02 @VADER-E @severidade-critica @nao-automatizado
-  Cenário: RESUMO-02 — Colisão de rota entre /pedidos/resumo e /pedidos/{id} — resumo com barra final
+  @RESUMO-02 @VADER-E @severidade-critica @automatizado
+  Cenário: RESUMO-02 — GET /pedidos/resumo com barra final tem comportamento consistente
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando consultar o resumo com barra no fim
@@ -602,8 +602,8 @@ Funcionalidade: RESUMO · /pedidos/resumo
     Então recebo 200, ou 404 consistente
     E registrar o comportamento, porque cliente HTTP às vezes acrescenta a barra
 
-  @RESUMO-03 @VADER-R @severidade-alta @nao-automatizado
-  Cenário: RESUMO-03 — Coerência do resumo com a listagem e status sem ocorrência — coerência com a listagem filtrada
+  @RESUMO-03 @VADER-R @severidade-alta @automatizado
+  Cenário: RESUMO-03 — Contagens do resumo batem com a listagem filtrada por status
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando consultar o resumo e comparar cada contagem com o GET /pedidos filtrado
@@ -611,7 +611,7 @@ Funcionalidade: RESUMO · /pedidos/resumo
     Então cada chave do resumo igual ao tamanho da lista filtrada pelo status correspondente, e a soma igual ao total
 
   @RESUMO-04 @VADER-R @severidade-alta @nao-automatizado
-  Cenário: RESUMO-04 — Coerência do resumo com a listagem e status sem ocorrência — base sem nenhum pedido
+  Cenário: RESUMO-04 — Resumo com a base vazia devolve as cinco chaves em zero
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     E que a pendência "Exige ambiente reiniciável" está resolvida
@@ -620,8 +620,8 @@ Funcionalidade: RESUMO · /pedidos/resumo
     Então as cinco chaves presentes, todas com 0
     E a 2.0.0 declarou todas como required
 
-  @RESUMO-05 @VADER-V @severidade-alta @nao-automatizado
-  Cenário: RESUMO-05 — Verbos não documentados em cada recurso — DELETE em /pedidos/resumo
+  @RESUMO-05 @VADER-V @severidade-alta @automatizado
+  Cenário: RESUMO-05 — DELETE em /pedidos/resumo devolve 405 com Allow de GET, HEAD e OPTIONS
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando enviar DELETE na rota de resumo
@@ -629,8 +629,8 @@ Funcionalidade: RESUMO · /pedidos/resumo
     Então recebo 405 com header Allow contendo GET, HEAD e OPTIONS, sem exigir token
     E também serve para observar se a rota do resumo é interpretada como id
 
-  @RESUMO-06 @VADER-V @severidade-alta @nao-automatizado
-  Cenário: RESUMO-06 — Método não permitido resolvido antes da autenticação — DELETE em /pedidos/resumo
+  @RESUMO-06 @VADER-V @severidade-alta @automatizado
+  Cenário: RESUMO-06 — DELETE em /pedidos/resumo sem token devolve 405, e não 401
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar DELETE em /pedidos/resumo sem token
@@ -644,8 +644,8 @@ Funcionalidade: RESUMO · /pedidos/resumo
 ```gherkin
 Funcionalidade: STATUS · /pedidos/{id}/status
 
-  @STATUS-01 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: STATUS-01 — Ação fora do enum, ausente e com variação de caixa — ação fora do enum
+  @STATUS-01 @VADER-D @severidade-alta @automatizado
+  Cenário: STATUS-01 — Ação fora do enum devolve 400 e não altera o status do pedido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando enviar uma ação inexistente e conferir depois que o status permaneceu
@@ -653,8 +653,8 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então recebo 400 com codigo VALIDACAO e detalhes no campo acao
     E o status do pedido não pode mudar
 
-  @STATUS-02 @VADER-D @severidade-alta @nao-automatizado
-  Cenário: STATUS-02 — Ação fora do enum, ausente e com variação de caixa — ação em caixa baixa
+  @STATUS-02 @VADER-D @severidade-alta @automatizado
+  Cenário: STATUS-02 — Ação em caixa baixa: aceitar ou recusar não está definido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando enviar a ação em minúsculas
@@ -662,15 +662,15 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então definir e padronizar
     E registrar o comportamento real
 
-  @STATUS-03 @VADER-D @severidade-alta @nao-automatizado
+  @STATUS-03 @VADER-D @severidade-alta @automatizado
   Cenário: STATUS-03 — Ação vazia, nula, com tipo errado e corpo ausente
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando enviar quatro transições variando o campo acao e conferir depois que o status permaneceu
     E com os dados "{ 'acao': '' } | null | 1 | {}"
     Então recebo 400 com codigo VALIDACAO nas quatro, e o status do pedido inalterado após cada tentativa
 
-  @STATUS-04 @VADER-V @severidade-critica @nao-automatizado
-  Cenário: STATUS-04 — Fluxo completo de avanço e retrocesso do pedido — avanço completo até ENTREGUE
+  @STATUS-04 @VADER-V @severidade-critica @automatizado
+  Cenário: STATUS-04 — Avanço de RECEBIDO até ENTREGUE, uma casa por vez
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando criar um pedido e avançar três vezes, conferindo o status a cada passo
@@ -678,15 +678,15 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então recebo 200 a cada passo, uma casa por vez: EM_PREPARO, PRONTO e ENTREGUE
     E atualizadoEm muda em toda transição e criadoEm permanece
 
-  @STATUS-05 @VADER-V @severidade-critica @nao-automatizado
-  Cenário: STATUS-05 — Fluxo completo de avanço e retrocesso do pedido — retrocesso de PRONTO até RECEBIDO
+  @STATUS-05 @VADER-V @severidade-critica @automatizado
+  Cenário: STATUS-05 — Retrocesso de PRONTO até RECEBIDO, uma casa por vez
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando levar um pedido até PRONTO e retroceder duas vezes
     E com os dados "acao RETROCEDER duas vezes, a partir de PRONTO"
     Então recebo 200 a cada passo, voltando para EM_PREPARO e depois RECEBIDO
 
-  @STATUS-06 @VADER-E @severidade-critica @nao-automatizado
+  @STATUS-06 @VADER-E @severidade-critica @automatizado
   Cenário: STATUS-06 — ENTREGUE como estado final nos dois sentidos
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando levar um pedido até ENTREGUE e tentar avançar e retroceder
@@ -694,7 +694,7 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então recebo 409 com codigo TRANSICAO_INVALIDA nas duas, e o pedido permanece ENTREGUE
     E o contrato só exemplifica o avanço, então o retrocesso é lacuna
 
-  @STATUS-07 @VADER-E @severidade-alta @nao-automatizado
+  @STATUS-07 @VADER-E @severidade-alta @automatizado
   Cenário: STATUS-07 — Retrocesso a partir de RECEBIDO, o primeiro estado
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -703,7 +703,7 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então recebo 409 com codigo TRANSICAO_INVALIDA
     E um 200 mantendo RECEBIDO seria aceitável apenas se documentado, e um status nulo é defeito
 
-  @STATUS-08 @VADER-E @severidade-critica @nao-automatizado
+  @STATUS-08 @VADER-E @severidade-critica @automatizado
   Cenário: STATUS-08 — Transição de status em pedido CANCELADO nos dois sentidos
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a pendência "Depende do cancelamento validado em CRIT-29" está resolvida
@@ -712,7 +712,7 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então recebo 409 com codigo TRANSICAO_INVALIDA nas duas
     E reativar faria a cozinha preparar item já baixado, e o retrocesso é a variação mais provável de escapar, porque parece um desfazer
 
-  @STATUS-09 @VADER-E @severidade-alta @nao-automatizado
+  @STATUS-09 @VADER-E @severidade-alta @automatizado
   Cenário: STATUS-09 — Concorrência no avanço de status do mesmo pedido
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a pendência "Requer disparo paralelo. Também coberto por PERF-04. Depende do resultado de CRIT-26" está resolvida
@@ -721,7 +721,7 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então uma única transição bem sucedida por casa
     E estado final coerente com o número de avanços aceitos, sem pulo de etapa e sem 500
 
-  @STATUS-10 @VADER-R @severidade-alta @nao-automatizado
+  @STATUS-10 @VADER-R @severidade-alta @automatizado
   Cenário: STATUS-10 — Integridade dos dados do pedido após a transição
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -730,8 +730,8 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então cliente, observacao, valorTotal, itens e criadoEm idênticos
     E apenas status e atualizadoEm mudam
 
-  @STATUS-11 @VADER-V @severidade-alta @nao-automatizado
-  Cenário: STATUS-11 — Verbos não documentados em cada recurso — POST em /pedidos/{id}/status
+  @STATUS-11 @VADER-V @severidade-alta @automatizado
+  Cenário: STATUS-11 — POST em /pedidos/{id}/status devolve 405 com Allow de PATCH e OPTIONS
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando enviar POST na rota de status
@@ -739,8 +739,8 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então recebo 405 com header Allow contendo PATCH e OPTIONS, sem exigir token
     E a rota documenta apenas PATCH
 
-  @STATUS-12 @VADER-V @severidade-critica @nao-automatizado
-  Cenário: STATUS-12 — Método não permitido resolvido antes da autenticação — PUT em /pedidos/{id}/status
+  @STATUS-12 @VADER-V @severidade-critica @automatizado
+  Cenário: STATUS-12 — PUT em /pedidos/{id}/status sem token devolve 405 e não muda o status
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar PUT em /pedidos/1/status sem token, com corpo contendo status ENTREGUE
@@ -748,7 +748,7 @@ Funcionalidade: STATUS · /pedidos/{id}/status
     Então recebo 405 com header Allow contendo PATCH e OPTIONS
     E o pedido não pode mudar de status
 
-  @STATUS-13 @VADER-R @severidade-alta @nao-automatizado
+  @STATUS-13 @VADER-R @severidade-alta @automatizado
   Cenário: STATUS-13 — Header Allow correto na rota de status
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando provocar um 405 na rota de status e inspecionar o header Allow
@@ -762,7 +762,7 @@ Funcionalidade: STATUS · /pedidos/{id}/status
 Funcionalidade: HEALTH · /health
 
   @HEALTH-04 @VADER-V @severidade-media @automatizado @passou
-  Cenário: HEALTH-04 — Verbo não permitido no health check — POST em /health
+  Cenário: HEALTH-04 — POST em /health devolve 405 igual com e sem token
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar POST em /health, primeiro sem token e depois com token inválido
@@ -772,7 +772,7 @@ Funcionalidade: HEALTH · /health
     E um 401 informa a causa errada a quem chama
 
   @HEALTH-05 @VADER-V @severidade-media @automatizado @passou
-  Cenário: HEALTH-05 — Verbo não permitido no health check — PATCH em /health
+  Cenário: HEALTH-05 — PATCH em /health devolve 405 igual com e sem token
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar PATCH em /health, primeiro sem token e depois com token inválido
@@ -782,7 +782,7 @@ Funcionalidade: HEALTH · /health
     E um 401 informa a causa errada a quem chama
 
   @HEALTH-06 @VADER-V @severidade-media @automatizado @passou
-  Cenário: HEALTH-06 — Verbo não permitido no health check — PUT em /health
+  Cenário: HEALTH-06 — PUT em /health devolve 405 igual com e sem token
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar PUT em /health, primeiro sem token e depois com token inválido
@@ -792,7 +792,7 @@ Funcionalidade: HEALTH · /health
     E um 401 informa a causa errada a quem chama
 
   @HEALTH-07 @VADER-V @severidade-media @automatizado @passou
-  Cenário: HEALTH-07 — Verbo não permitido no health check — DELETE em /health
+  Cenário: HEALTH-07 — DELETE em /health devolve 405 igual com e sem token
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a requisição é enviada deliberadamente sem token
     Quando enviar DELETE em /health, primeiro sem token e depois com token inválido
@@ -822,7 +822,7 @@ Funcionalidade: HEALTH · /health
     E não assertar o texto do detalhe: o mesmo cenário já produziu o erro do Prisma e a mensagem de tempo limite em execuções diferentes
 
   @HEALTH-03 @VADER-A @severidade-media @automatizado @passou
-  Cenário: HEALTH-03 — Endpoints públicos continuam acessíveis sem token — health ignora token inválido
+  Cenário: HEALTH-03 — Health check ignora token inválido e responde pelo estado do banco
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a operação é pública pelo contrato e não exige token
     Quando consultar o health enviando um token inválido no header
@@ -835,7 +835,7 @@ Funcionalidade: HEALTH · /health
 ```gherkin
 Funcionalidade: GERAL · Todos os endpoints
 
-  @GERAL-01 @VADER-A @severidade-critica @nao-automatizado
+  @GERAL-01 @VADER-A @severidade-critica @automatizado
   Cenário: GERAL-01 — Header Authorization malformado
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
@@ -844,8 +844,8 @@ Funcionalidade: GERAL · Todos os endpoints
     Então recebo 401 com codigo NAO_AUTENTICADO nas quatro
     E um 500 no header vazio indica que o parser não trata o caso
 
-  @GERAL-02 @VADER-A @severidade-critica @nao-automatizado
-  Cenário: GERAL-02 — Token malformado, adulterado e com esquema errado — assinatura adulterada
+  @GERAL-02 @VADER-A @severidade-critica @automatizado
+  Cenário: GERAL-02 — Token com assinatura adulterada é recusado com 401
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando obter um token válido, alterar um caractere da assinatura e repetir a chamada
@@ -854,7 +854,7 @@ Funcionalidade: GERAL · Todos os endpoints
     Então recebo 401
     E um 200 aqui significa que a verificação de assinatura do JWT não acontece, e é o pior resultado possível deste bloco
 
-  @GERAL-03 @VADER-A @severidade-alta @nao-automatizado
+  @GERAL-03 @VADER-A @severidade-alta @automatizado
   Cenário: GERAL-03 — Token expirado após a janela de 1 hora
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que a pendência "Requer gerar token vencido com o JWT_SECRET do ambiente, ou aguardar 1 hora" está resolvida
@@ -863,8 +863,8 @@ Funcionalidade: GERAL · Todos os endpoints
     Então recebo 401 com codigo NAO_AUTENTICADO
     E um 200 significa que a API confia no token indefinidamente
 
-  @GERAL-04 @VADER-E @severidade-alta @nao-automatizado
-  Cenário: GERAL-04 — Exposição de dados e ausência de proteção em trânsito — mensagens de erro sem vazamento
+  @GERAL-04 @VADER-E @severidade-alta @automatizado
+  Cenário: GERAL-04 — Corpos de erro 4xx sem stack trace, caminho de arquivo ou nome de tabela
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     E que existe um token válido, obtido em POST /auth/login
     Quando consolidar os corpos de erro coletados nos demais casos e inspecionar o conteúdo
@@ -880,7 +880,7 @@ Funcionalidade: GERAL · Todos os endpoints
     Então HTTP aceitável apenas no ambiente local
     E registrar a exigência de HTTPS para qualquer ambiente publicado, já que o nome do cliente e a credencial trafegam em texto claro
 
-  @GERAL-06 @VADER-E @severidade-alta @nao-automatizado
+  @GERAL-06 @VADER-E @severidade-alta @automatizado
   Cenário: GERAL-06 — Rota inexistente responde 404 sem exigir autenticação
     Dado que a API de Pedidos está no ar no endereço configurado em BASE_URL
     Quando chamar rotas que não existem, sem nenhum header Authorization
