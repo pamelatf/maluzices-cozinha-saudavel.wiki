@@ -7,11 +7,10 @@ esperado, resultado atual, causa provável, passos para reproduzir, evidências
 
 ## Numeração
 
-A numeração `DEF-00N` é sequencial e não se repete. Nesta atualização, cinco
-Issues tinham colidido ou fugido do padrão de título e foram renumeradas. A
-tabela abaixo já reflete a numeração corrigida; a seção **Pendência de
-renomeação**, ao final, lista os comandos para aplicar cada correção no
-GitHub.
+A numeração `DEF-00N` é sequencial e não se repete. Cinco Issues chegaram a
+colidir ou fugir do padrão de título; a renomeação foi aplicada no GitHub em
+15/08/2026, e confirmada num `projeto.json` exportado depois da correção. A
+tabela abaixo já reflete os títulos reais das Issues.
 
 ## Achados
 
@@ -91,51 +90,15 @@ efetivamente organiza o board hoje.
 
 ## Uma nota sobre o template
 
-`DEF-010` e `DEF-011` usam um cabeçalho diferente dos outros onze —
-**"Registro de Lacuna (ISO/IEC/IEEE 29119-3)"**, com um identificador interno
-próprio (`LAC-STATUS-07` e `LAC-STATUS-02`) em vez de `DEF-0NN`. O título da
-Issue no GitHub, ainda assim, usa o padrão `DEF`. Os outros achados que também
-são lacuna (`DEF-002`, `DEF-003`, `DEF-005`, `DEF-006`, `DEF-008`) usam o
-mesmo template de defeito dos demais, só com uma seção "Natureza deste
-registro" explicando que é lacuna e não violação.
-
-Ou seja: existem hoje dois padrões concorrentes para registrar lacuna dentro
-da mesma coluna do board. Nenhum dos dois está errado, mas misturados
-dificultam comparar achados entre si. Vale escolher um antes da entrega —
-provavelmente manter o padrão já estabelecido (`DEF-0NN`, com a seção
-"Natureza deste registro") e não abrir uma segunda família `LAC-0NN`, já que
-o time de casos de teste (página 07) e a matriz não sabem o que é `LAC-*`.
-
-## Pendência de renomeação
-
-Estas Issues ainda estão com o título antigo no GitHub e precisam ser
-renomeadas para bater com a tabela acima:
-
-```bash
-gh issue edit 132 --repo pamelatf/maluzices-cozinha-saudavel \
-  --title "[MELHORIA] DEF-005 - Contrato do login não declara tamanho máximo para usuario e senha"
-
-gh issue edit 140 --repo pamelatf/maluzices-cozinha-saudavel \
-  --title "[MELHORIA] DEF-008 - OpenAPI não especifica todas as transições da máquina de estados de pedidos"
-
-gh issue edit 146 --repo pamelatf/maluzices-cozinha-saudavel \
-  --title "[BUG] DEF-009 - DELETE em /pedidos/resumo não retorna 405 e é interpretado como /pedidos/{id}"
-
-gh issue edit 145 --repo pamelatf/maluzices-cozinha-saudavel \
-  --title "[MELHORIA] DEF-010 - Comportamento de RETROCEDER a partir de RECEBIDO não definido no contrato"
-
-gh issue edit 144 --repo pamelatf/maluzices-cozinha-saudavel \
-  --title "[MELHORIA] DEF-011 - Sensibilidade a maiúsculas/minúsculas no campo acao não definida"
-```
-
-`#147` (`DEF-012`) e `#148` (`DEF-013`) já usam hífen e o número correto —
-não precisam de comando.
-
-Por que `#146` virou `DEF-009` em vez de `DEF-014`: as Issues `#144` e `#146`
-tinham colidido no mesmo número, `DEF-011`, ambas sem hífen no título
-(`DEF 011`). Em vez de empurrar a colisão para o final da fila, `#146` ocupou
-o `DEF-009` — o número que ficou livre desde a correção anterior — e a
-sequência `001` a `013` fica sem buracos nem repetições.
+As treze Issues usam hoje o mesmo cabeçalho, **"Registro de Defeito
+(ISO/IEC/IEEE 29119-3)"**, com o mesmo identificador `DEF-0NN` no corpo e no
+título. `DEF-010` e `DEF-011` chegaram a usar um template próprio de lacuna,
+com um identificador interno diferente (`LAC-STATUS-07` e `LAC-STATUS-02`);
+os corpos das duas foram reescritos no padrão único em 15/08/2026, junto com a
+correção de título das demais. Os achados que são lacuna (`DEF-002`,
+`DEF-003`, `DEF-005`, `DEF-006`, `DEF-008`, `DEF-010`, `DEF-011`) continuam se
+diferenciando pela seção "Natureza deste registro", não por um esquema de ID
+à parte.
 
 ## Para onde ir agora
 
