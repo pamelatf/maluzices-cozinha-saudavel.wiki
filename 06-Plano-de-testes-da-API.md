@@ -240,14 +240,19 @@ nunca apenas os casos que haviam falhado.
 | Cobertura de casos automatizados | Página 07, campo Automação | 64 de 96 |
 | Casos críticos automatizados | Matriz, coluna Severidade | 23 de 24 |
 | Casos com lacuna de contrato | Matriz, coluna Lacuna | 64 de 96 |
-| Casos com veredicto preenchido | Matriz, coluna Veredicto | 11 de 96* |
+| Casos com veredicto preenchido | Matriz, coluna Veredicto | 63 de 96 |
+| Casos passando | Matriz, coluna Veredicto | 58 de 63 |
+| Casos falhando | Matriz, coluna Veredicto | 5 de 63* |
 | Casos com pendência de ambiente | Matriz, coluna Pendência | 13 de 96 |
 
-\* O veredicto só é atualizado rodando `atualizar-veredictos.js` contra um
-relatório novo do CI. Esta linha reflete a última execução processada, não a
-suíte atual — o número de casos automatizados já subiu para 64, mas parte
-deles ainda não teve o veredicto da execução mais recente registrado na
-matriz.
+\* As 5 falhas não são falha de automação: cada uma reproduz um achado já
+registrado. `PEDIDOS-06` e `PEDIDOS-09` reproduzem `DEF-012` e `DEF-013`;
+`STATUS-06` reproduz `DEF-007`; `RESUMO-05` e `RESUMO-06` reproduzem `DEF-009`.
+Ver [Defeitos encontrados](09-Defeitos-encontrados). O veredicto reflete a
+execução de 14/08/2026 (`suite.html` e `bancoindisponivel.html`); ainda faltam
+1 dos 64 casos automatizados (`PEDIDOS-16`, que não tem bloco `it()` próprio,
+compartilha a asserção de `PEDIDOS-15`) e os casos automatizados fora deste
+relatório.
 
 A cobertura por endpoint está em [Testes da API](04-Testes-da-API).
 

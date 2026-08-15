@@ -37,11 +37,14 @@ por decisão de regra": era lacuna, a regra foi definida, e o comportamento
 virou expectativa automatizada no cenário `STATUS-07` — não corrige um bug, a
 lacuna foi fechada por decisão.
 
-`DEF-013` é o único achado desta lista que **não está na coluna "Defeitos
-encontrados" do board** — está em Backlog. Vale conferir se isso é
-intencional: um defeito confirmado, com teste automatizado reproduzindo,
-normalmente pertence à coluna de achados independente de quando será
-corrigido.
+Todos os treze achados estão hoje na coluna "Defeitos encontrados" do board —
+`DEF-013` foi movido de Backlog para lá em 15/08/2026.
+
+Quatro achados de violação de contrato — `DEF-007`, `DEF-009`, `DEF-012` e
+`DEF-013` — já têm caso automatizado reproduzindo o defeito (`STATUS-06`,
+`RESUMO-05`/`RESUMO-06`, `PEDIDOS-06` e `PEDIDOS-09`, respectivamente),
+confirmado na execução de 14/08/2026. São os 5 casos vermelhos da suíte hoje —
+nenhum é falha de automação. Detalhe em [Testes da API](04-Testes-da-API#o-que-a-execução-mais-recente-mostrou).
 
 ### Violação de contrato x lacuna
 

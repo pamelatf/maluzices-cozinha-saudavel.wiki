@@ -240,6 +240,25 @@ seja, 23 dos 24 casos Crítica da entrega já têm teste escrito. O único crít
 que falta é justamente `AUTH-09`, fora do escopo de automação por decisão (ver
 abaixo).
 
+### O que a execução mais recente mostrou
+
+Da execução de 14/08/2026 (`suite.html` e `bancoindisponivel.html`), 63 dos 64
+casos automatizados têm veredicto — falta só `PEDIDOS-16`, que não tem `it`
+próprio. 58 passaram, 5 falharam, e as 5 falhas não são ruído: cada uma
+reproduz um achado já registrado.
+
+| Caso | Achado reproduzido |
+|---|---|
+| `PEDIDOS-06` | `DEF-012` |
+| `PEDIDOS-09` | `DEF-013` |
+| `STATUS-06` | `DEF-007` |
+| `RESUMO-05` | `DEF-009` |
+| `RESUMO-06` | `DEF-009` |
+
+Ou seja: `HEALTH` e `STATUS` estão 100% automatizados, mas `STATUS` não está
+100% verde — `STATUS-06` é vermelho de propósito. O detalhe fica na matriz e
+em [Defeitos encontrados](09-Defeitos-encontrados).
+
 Um detalhe de rastreabilidade: o título de cada `it` começa pelo identificador
 atual do caso, e a matriz guarda os identificadores de esquemas anteriores na
 coluna `ID anterior`. É o que permite ao gerador da página 07 reconhecer um
@@ -278,7 +297,9 @@ cobertura por decisão, registrada na planilha de cobertura:
    `test/pedido.id.test.js`, que já existe e já cobre `STATUS` por inteiro,
    mas ainda não cobre todos os cenários de edição e cancelamento por id.
 2. **`PEDIDOS`** tem 14 casos por escrever em `test/pedidos.test.js`, que já
-   existe e já tem 18 casos verdes.
+   existe e já tem 18 casos escritos. Dois deles, `PEDIDOS-06` e `PEDIDOS-09`,
+   estão vermelhos de propósito: reproduzem `DEF-012` e `DEF-013`, achados já
+   registrados — ver [Defeitos encontrados](09-Defeitos-encontrados).
 3. Os grupos `AUTH`, `RESUMO` e `GERAL` têm 3, 1 e 1 caso restante,
    respectivamente — o suficiente para fechar cada um em uma sessão curta.
 4. `PEDIDOS-14` e `RESUMO-04` foram deliberadamente adiados para depois da
